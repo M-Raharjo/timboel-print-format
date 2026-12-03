@@ -60,7 +60,7 @@
     .meta-label { font-weight: bold; text-align: left; }
     .meta-value { text-align: right;}
 
-    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: auto; }
     th {
       font-size: 9pt;
       text-align: left;
@@ -74,8 +74,8 @@
       border-bottom: 1px dotted #999;
     }
 
-    .num { text-align: right; white-space: nowrap; }
-    .itemcol { width: 35%; }
+    .num { width:1%; text-align: right; white-space: nowrap; }
+    .itemcol { width: 1%; white-space: nowrap; }
     .photocol { width: 18%; }
 
     .totals { width: 45%; }
@@ -155,7 +155,7 @@
         {% set cashier_name = frappe.db.get_value("User", doc.owner, "full_name") %}
         Doc Owner: {{ cashier_name or doc.owner }}<br>
       {% endif %}
-      {% if doc.get("conversion_rate") %}
+      {% if doc.get("conversion_rate") and doc.currency != 'IDR' %}
         Conversion Rate: {{ doc.conversion_rate }}<br>
       {% endif %}
     </div>

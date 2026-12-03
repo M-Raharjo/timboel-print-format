@@ -60,7 +60,7 @@
     .meta-label { font-weight: bold; text-align: left; }
     .meta-value { text-align: right;}
 
-    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: auto; }
     th {
       font-size: 9pt;
       text-align: left;
@@ -74,8 +74,8 @@
       border-bottom: 1px dotted #999;
     }
 
-    .num { text-align: right; white-space: nowrap; }
-    .itemcol { width: 35%; }
+    .num { width:1%; text-align: right; white-space: nowrap; }
+    .itemcol { width: 1%; white-space: nowrap; }
     .photocol { width: 18%; }
 
     .totals { width: 45%; }
@@ -155,7 +155,7 @@
         {% set cashier_name = frappe.db.get_value("User", doc.owner, "full_name") %}
         Doc Owner: {{ cashier_name or doc.owner }}<br>
       {% endif %}
-      {% if doc.get("conversion_rate") %}
+      {% if doc.get("conversion_rate") and doc.currency != 'IDR' %}
         Conversion Rate: {{ doc.conversion_rate }}<br>
       {% endif %}
     </div>
@@ -335,15 +335,17 @@
           <td class="num">{{ it.qty }}</td>
           <td class="num">{{ it.uom or "" }}</td>
           <td class="num">
-  {{ frappe.utils.fmt_money(it.rate, currency=doc.currency) if doc.get("currency") else it.rate }}
+  {{ frappe.utils.fmt_money(it.rate,precision=0 if doc.currency == "IDR" else 2, currency=doc.currency) if doc.get("currency") else it.rate }}
   {% if it.discount_amount > 0 %}
-  <br><span style="text-decoration: line-through;">{{ frappe.utils.fmt_money(it.price_list_rate, currency=doc.currency) if doc.get("currency") else it.price_list_rate }} </span><br>
+  <br><span style="text-decoration: line-through;">{{ frappe.utils.fmt_money(it.price_list_rate,precision=0 if doc.currency == "IDR" else 2, currency=doc.currency) if doc.get("currency") else it.price_list_rate }} </span><br>
   -{{ ('{:,.2f}'.format(it.discount_percentage or 0)).rstrip('0').rstrip('.') }} %
   {% endif %}
 </td>
-          <td class="num">
-            {{ frappe.utils.fmt_money(it.net_amount, currency=doc.currency) if doc.get("currency") else it.net_amount }}
-          </td>
+          <td class="num">  {{ frappe.utils.fmt_money(
+      it.amount,
+      precision=0 if doc.currency == "IDR" else 2,
+      currency=doc.currency
+  ) if doc.get("currency") else it.amount }} </td>
         </tr>
       {% endfor %}
     </tbody>
@@ -377,9 +379,9 @@
     <div class="right">
       <div class="meta">
         <div class="meta-row">
-    <div class="meta-label">Subtotal:</div>
+    <div class="meta-label">Item Rate Total:</div>
     <div class="meta-value">
-      {{ frappe.utils.fmt_money(doc.total, currency=doc.currency) if doc.get("currency") else doc.total }}
+      {{ frappe.utils.fmt_money(doc.total, precision=0 if doc.currency == "IDR" else 2, currency=doc.currency) if doc.get("currency") else doc.total }}
     </div>
   </div>
 
@@ -387,7 +389,7 @@
     <div class="meta-row">
       <div class="meta-label">Document Discount:</div>
       <div class="meta-value">
-        {{ frappe.utils.fmt_money(doc.discount_amount, currency=doc.currency) if doc.get("currency") else doc.discount_amount }}
+        {{ frappe.utils.fmt_money(doc.discount_amount, precision=0 if doc.currency == 'IDR' else 2, currency=doc.currency) if doc.get("currency") else doc.discount_amount }}
       </div>
     </div>
   {% endif %}
@@ -398,7 +400,7 @@
         <div class="meta-row">
           <div class="meta-label">{{ tax.description or "Charge" }}:</div>
           <div class="meta-value">
-            {{ frappe.utils.fmt_money(tax.tax_amount, currency=doc.currency) if doc.get("currency") else tax.tax_amount }}
+            {{ frappe.utils.fmt_money(tax.tax_amount,precision=0 if doc.currency == 'IDR' else 2, currency=doc.currency) if doc.get("currency") else tax.tax_amount }}
           </div>
         </div>
       {% endif %}
@@ -408,7 +410,7 @@
   <div class="meta-row">
     <div class="meta-label"><b>Grand Total:</b></div>
     <div class="meta-value"><b>
-      {{ frappe.utils.fmt_money(doc.grand_total, currency=doc.currency) if doc.get("currency") else doc.grand_total }}
+      {{ frappe.utils.fmt_money(doc.grand_total,precision=0 if doc.currency == 'IDR' else 2, currency=doc.currency) if doc.get("currency") else doc.grand_total }}
     </b></div>
   </div>
 
@@ -416,7 +418,7 @@
     <div class="meta-row">
       <div class="meta-label">Rounded Total:</div>
       <div class="meta-value">
-        {{ frappe.utils.fmt_money(doc.rounded_total, currency=doc.currency) if doc.get("currency") else doc.rounded_total }}
+        {{ frappe.utils.fmt_money(doc.rounded_total, precision=0 if doc.currency == 'IDR' else 2, currency=doc.currency) if doc.get("currency") else doc.rounded_total }}
       </div>
     </div>
   {% endif %}

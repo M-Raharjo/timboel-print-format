@@ -48,7 +48,7 @@
           <td class="num">[[ rate-usd-workaround ]]</td>
           <td class="num">
             {{ frappe.utils.fmt_money(
-                (it.net_amount or 0) / idr_per_usd,
+                (it.amount or 0) / idr_per_usd,
                 currency="USD"
             ) }}
           </td>

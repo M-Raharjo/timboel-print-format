@@ -1,0 +1,5 @@
+  {{ frappe.utils.fmt_money(
+      it.amount,
+      precision=0 if doc.currency == "IDR" else 2,
+      currency=doc.currency
+  ) if doc.get("currency") else it.amount }}
