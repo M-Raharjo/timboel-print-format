@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <title>{{ doc.doctype }} {{ doc.name }}</title>
-  <style>
+  <!DOCTYPE html>
+<span id="print-filename"
+      data-filename="{{ doc.name | e }} - {{ (doc.get('customer_name') or '') | e }}"
+      style="display:none;">
+</span>
+
+<script>
+  document.title = document.getElementById("print-filename").dataset.filename;
+</script>
+<style>
 @page { size: A4; margin: 1mm; }
     body {
       margin: 1mm;
