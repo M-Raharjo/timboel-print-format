@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>{{ doc.doctype }} {{ doc.name }}</title>
+    <style>
+@page { size: A4; margin: 1mm; }
+    body {
+      margin: 1mm;
+      padding: 0;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 8pt;
+      color: #000;
+    }
+    /*div {
+      border: 1px solid black;
+    }*/
+    
+    .print-format,
+    .print-format-wrapper,
+    .print-heading,
+    .page-break,
+    .page-break .print-format,
+    html, body {
+      margin: 5px !important;
+      padding: 5px !important;
+    }
+    
+    .print-format {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8mm;
+    }
+
+    .left {
+      width: 40%;
+      text-align: left;
+    }
+
+    .mid {
+      width: 20%;
+      text-align: center;
+    }
+
+    .right {
+      width: 40%;
+      text-align: right;
+    }
+
+    .doc-id { font-size: 9pt; font-weight: bold; }
+    .muted { opacity: 0.9; }
+    .block { margin: 5px 0; }
+    .meta-row {font-size:8pt; display: flex; justify-content: space-between; }
+    .meta-label { font-weight: bold; text-align: left; }
+    .meta-value { text-align: right;}
+
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: auto; }
+    th {
+      font-size: 9pt;
+      text-align: left;
+      border-bottom: 1px solid #000;
+    }
+    td {
+      font-size: 8pt;
+      
+    }
+    tr {
+      border-bottom: 1px dotted #999;
+    }
+
+    .num { width:1%; text-align: right; white-space: nowrap; }
+    .itemcol { width: 1%; white-space: nowrap; }
+    .photocol { width: 18%; }
+
+    .totals { width: 45%; }
+    .totals td { border-bottom: none; }
+    .label { text-align: left; }
+    .value { text-align: right; }
+
+    .no-border td { border-bottom: none; }
+
+    .qr-node {
+    display: inline-block;
+    }
+
+    .qr-node img,
+    .qr-node canvas {
+      display: block;
+      }
+
+    @media print { body { margin: 0; } }
+</style>
+</head>
+<body>
+    <!-- Header -->
+   {% set is_submittable = frappe.get_meta(doc.doctype).is_submittable %}
+
+{% if is_submittable and doc.docstatus in [0, 2] %}
+  <div style="
+    width: 100%;
+    text-align: center;
+    font-size: 20pt;
+    font-weight: bold;
+    letter-spacing: 2px;
+    border: 2px solid #000;
+    padding: 3mm 0;
+    margin-bottom: 4mm;
+  ">
+    {{ "DRAFT" if doc.docstatus == 0 else "CANCELLED" }}
+  </div>
+{% endif %}
+  <div class="row block">
+    <div class="left">
+      <div class="doc-id">{{ doc.doctype }}: {{ doc.name }}</div>
+        <div class="muted">
+          PT TIMBOEL · Bantul, Yogyakarta, Indonesia<br>
+          official@pttimboel.com
+        </div>
+      </div>
+
+    <div class="mid">
+    {% set c = frappe.get_doc("Company", doc.company) %}
+    {% if c.company_logo %}
+      <img src="{{ c.company_logo }}" style="max-height:20mm; object-fit:contain;">
+    {% endif %}
+    </div>
+
+    <div class="right">
+      <div class="doc-id">Date: {{ doc.get("transaction_date") or doc.get("posting_date") or doc.get("date") or "" }}</div>
+      {% if doc.get("valid_till") %}
+        Valid Till: {{ doc.valid_till }}<br>
+      {% endif %}
+      {% if doc.get("due_date") %}
+        Due Date: {{ doc.due_date }}<br>
+      {% endif %}
+      {% if doc.get("po_no") %}
+        PO No: {{ doc.po_no }}<br>
+      {% endif %}
+      {% if doc.get("po_date") %}
+        PO Date: {{ doc.po_date }}<br>
+      {% endif %}
+      {% if doc.get("get_items_from") %}
+        Source: {{ doc.get_items_from }}<br>
+      {% endif %}
+      {% if doc.get("for_warehouse") %}
+        For WH: {{ doc.for_warehouse }}<br>
+      {% endif %}
+      {% if doc.get("owner") %}
+        {% set cashier_name = frappe.db.get_value("User", doc.owner, "full_name") %}
+        Doc Owner: {{ cashier_name or doc.owner }}<br>
+      {% endif %}
+      {% if doc.get("conversion_rate") and doc.currency != 'IDR' %}
+        Conversion Rate: {{ doc.conversion_rate }}<br>
+      {% endif %}
+    </div>
+  </div>
+<!-- Party block -->
+<div class="row block">
+  <div class="left">
+          <span class="doc-id">Bill To</span><br>
+      {% if doc.get("customer_name") %}
+        {{ doc.customer_name }}<br>
+      {% elif doc.get("customer") %}
+        {{ doc.customer }}<br>
+      {% endif %}
+
+      {# Customer address (standard on Quotation/SO/SI) #}
+      {% if doc.get("customer_address") %}
+        {{ doc.address_display or "" }}
+      {% endif %}
+      {% if doc.get("contact_display") %}
+        <br>{{ doc.contact_display }}
+      {% endif %}
+      {% if doc.get("contact_mobile") %}
+        <br>{{ doc.contact_mobile }}
+      {% endif %}
+      {% if doc.get("contact_email") %}
+        <br>{{ doc.contact_email }}
+      {% endif %}
+  </div>
+
+  <div class="right">
+    {% if doc.get("shipping_address_name") %}
+    <div class="muted" style="text-align:left;">
+        <span class="doc-id">Ship To:</span><br>
+        {{ doc.shipping_address or "" }}
+    </div>
+{% endif %}
+
+    <div class="shipping-meta">
+      {% if doc.get("shipping_rule") %}
+        <div class="meta-row">
+          <div class="meta-label">Shipping Rule:</div>
+          <div class="meta-value">{{ doc.shipping_rule }}</div>
+        </div>
+      {% endif %}
+
+      {% if doc.get("incoterm") %}
+        <div class="meta-row">
+          <div class="meta-label">Incoterm:</div>
+          <div class="meta-value">{{ doc.incoterm }}</div>
+        </div>
+      {% endif %}
+
+      {% if doc.get("named_place") %}
+        <div class="meta-row">
+          <div class="meta-label">Named Place:</div>
+          <div class="meta-value">{{ doc.named_place }}</div>
+        </div>
+      {% endif %}
+
+      {% if doc.get("tc_name") %}
+        <div class="meta-row">
+          <div class="meta-label">Shipping Terms:</div>
+          <div class="meta-value">{{ doc.tc_name }}</div>
+        </div>
+      {% endif %}
+
+      {% if doc.get("transporter") %}
+        <div class="meta-row">
+          <div class="meta-label">Transporter:</div>
+          <div class="meta-value">{{ doc.transporter }}</div>
+        </div>
+      {% endif %}
+
+        {% if doc.get("driver") %}
+        <div class="meta-row">
+            <div class="meta-label">Driver:</div>
+            {% if doc.get("driver_name") %}
+            <div class="meta-value">{{ doc.driver_name }}</div>
+            {% else %}
+            <div class="meta-value">{{ doc.driver }}</div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+       {% if doc.get("vehicle_no") %}
+        <div class="meta-row">
+          <div class="meta-label">Vehicle No:</div>
+          <div class="meta-value">{{ doc.vehicle_no }}</div>
+        </div>
+      {% endif %}
+</div>
+  </div>
+</div>
+
+<!-- Items -->
+  <table>
+    <thead>
+      <tr>
+        <th class="photocol">Image</th>
+        <th class="itemcol">Item</th>
+        <th>Description</th>
+        <th class="num">Qty</th>
+        <th class="num">UOM</th>
+        <th class="num">Rate</th>
+        <th class="num">Amount</th>
+        <th> Final Item </th>
+        <th> Final Item QTY </th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in doc.items %}
+        <tr>
+          <td class="photocol">
+            {% set img = frappe.db.get_value("Item", it.item_code, "image") %}
+{% if img %}
+<img src="{{ img }}"
+    style="max-width: 100%;
+    max-height: 20mm;
+    object-fit: contain;">
+{% endif %}
+          </td>
+          <td class="itemcol">
+    {% macro fmt_smart_float(value, precision=2) -%}
+        {%- set v = frappe.utils.flt(value, precision) -%}
+        {%- if v == v|int -%}
+            {{ frappe.format_value(v, {"fieldtype": "Float", "precision": 0}) }}
+        {%- else -%}
+            {{ frappe.format_value(v, {"fieldtype": "Float", "precision": precision}) }}
+        {%- endif -%}
+    {%- endmacro %}
+
+    {% set include_in_website = frappe.db.get_value("Item", it.item_code, "custom_include_in_website") %}
+    {% set product_slug = (it.item_code or "") | lower | replace(" ", "-") | replace("/", "-") %}
+    {% set product_url = "https://timboelart.com/products/" + product_slug + ".md/" %}
+            <div class="doc-id">
+            {% if include_in_website %}
+                <a href="{{ product_url }}" target="_blank" title="Click to open this product page" style="color:#1565c0; text-decoration:underline; font-weight:bold;">
+                {{ it.item_code }} [images↗]
+                </a>
+            {% else %}
+                {{ it.item_code }}
+            {% endif %}
+            <br>
+            </div>
+            {% set item = frappe.db.get_value(
+            "Item",
+            it.item_code,
+            [
+                "item_name",
+                "custom_panjang",
+                "custom_lebar",
+                "custom_tinggi",
+                "custom_cbm",
+                "weight_per_unit"
+            ],
+            as_dict=True) %}
+            
+            {% if item %}
+                {% if item.item_name %}
+                    {{ item.item_name }}<br>
+                {% endif %}
+
+                {% if item.custom_panjang and item.custom_lebar and item.custom_tinggi %}
+                    {{ fmt_smart_float(item.custom_panjang, 1) }}x{{ fmt_smart_float(item.custom_lebar, 1) }}x{{ fmt_smart_float(item.custom_tinggi, 1) }}Cm
+                {% endif %}
+
+                {% if item.custom_cbm %}
+                    {{ fmt_smart_float(item.custom_cbm, 3) }}cbm
+                {% endif %}
+
+                {% if item.weight_per_unit %}
+                    {{ fmt_smart_float(item.weight_per_unit, 2) }}Kg
+                {% endif %}
+            {% endif %}
+</td>
+          <td>
+            {% if it.description %}{{ it.description }}{% endif %}
+          </td>
+          <td class="num">{{ it.qty }}</td>
+          <td class="num">{{ it.uom or "" }}</td>
+          <td classs="num" style="white-space: nowrap">
+  {{ frappe.utils.fmt_money(it.rate,precision=0 if doc.currency == "IDR" else 2, currency=doc.currency) if doc.get("currency") else it.rate }}
+  {% if it.discount_amount > 0 %}
+  <br><span style="text-decoration: line-through;">{{ frappe.utils.fmt_money(it.price_list_rate,precision=0 if doc.currency == "IDR" else 2, currency=doc.currency) if doc.get("currency") else it.price_list_rate }} </span><br>
+  -{{ ('{:,.2f}'.format(it.discount_percentage or 0)).rstrip('0').rstrip('.') }} %
+  {% endif %}
+</td>
+          <td class="num">   {{ frappe.utils.fmt_money(
+      it.amount,
+      precision=0 if doc.currency == "IDR" else 2,
+      currency=doc.currency
+  ) if doc.get("currency") else it.amount }}</td>
+          <td> {{ it.fg_item }} </td>
+          <td> {{ it.fg_item }} </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+
+    {% if doc.get("remarks") or doc.get("terms") %}
+    <div class="block">
+      {% if doc.get("remarks") %}
+        <div class="doc-id">Remarks</div>
+        <div class="muted">{{ doc.remarks }}</div>
+      {% endif %}
+      {% if doc.get("terms") %}
+        <div class="doc-id" style="margin-top:6px;">Terms</div>
+        <div class="muted">{{ doc.terms }}</div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% macro meta_row(label, value, emphasis=false) %}
+  <div class="meta-row">
+    <div class="meta-label">
+      {% if emphasis %}
+        <b>{{ label }}:</b>
+      {% else %}
+        {{ label }}:
+      {% endif %}
+    </div>
+
+    <div class="meta-value">
+      {% if emphasis %}
+        <b>{{ value }}</b>
+      {% else %}
+        {{ value }}
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+
+<!-- Totals -->
+<div class="row block" style="align-items:flex-start;">
+
+  <div class="left muted">
+    {% if doc.get("total_qty") %}
+    Total Qty: {{ doc.total_qty }}<br>
+    {% endif %}
+    {% if doc.get("custom_total_cbm") %}
+    Total CBM: {{ doc.custom_total_cbm }}<br>
+    {% endif %}
+</div>
+
+  <div class="right">
+    <div class="meta">
+
+      <!-- Net Total -->
+      {{ meta_row(
+        "Net Total",
+        doc.get_formatted("net_total")
+      ) }}
+
+      <!-- Taxes and Charges -->
+      {% for tax in doc.get("taxes") or [] %}
+        {% if tax.get("category") != "Valuation"
+          and tax.tax_amount_after_discount_amount|float != 0 %}
+
+          {% set tax_label = tax.description or "Charge" %}
+
+          {% if tax.get("add_deduct_tax") == "Deduct" %}
+            {% set tax_label = tax_label ~ " (Deduct)" %}
+          {% endif %}
+
+          {{ meta_row(
+            tax_label,
+            tax.get_formatted(
+              "tax_amount_after_discount_amount", doc
+            )
+          ) }}
+
+        {% endif %}
+      {% endfor %}
+
+      <!-- Cash / Non-Trade Discount -->
+      {% if doc.get("discount_amount")|float != 0
+        and doc.get("is_cash_or_non_trade_discount")
+        and doc.get("apply_discount_on") == "Grand Total" %}
+
+        {{ meta_row(
+          "Document Discount",
+          doc.get_formatted("discount_amount")
+        ) }}
+
+      {% endif %}
+
+      <!-- Grand Total -->
+      {{ meta_row(
+        "Grand Total",
+        doc.get_formatted("grand_total"),
+        true
+      ) }}
+
+      <!-- Rounded Total -->
+      {% if doc.get("rounded_total")|float != 0
+        and doc.rounded_total != doc.grand_total %}
+
+        {{ meta_row(
+          "Rounded Total",
+          doc.get_formatted("rounded_total")
+        ) }}
+
+      {% endif %}
+
+      <!-- Informational Discount -->
+      {% if doc.get("discount_amount")|float != 0
+        and not (
+          doc.get("is_cash_or_non_trade_discount")
+          and doc.get("apply_discount_on") == "Grand Total"
+        ) %}
+
+        {{ meta_row(
+          "Document Discount (Applied)",
+          doc.get_formatted("discount_amount")
+        ) }}
+
+      {% endif %}
+
+      {% if doc.get("payments") and doc.payments|length %}
+  {% for p in doc.payments %}
+    {% if p.amount and p.amount|float != 0 %}
+      <div class="meta-row">
+        <div class="meta-label">{{ p.mode_of_payment }}:</div>
+        <div class="meta-value">
+          {{ frappe.utils.fmt_money(p.amount, currency=doc.currency) if doc.get("currency") else p.amount }}
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% if doc.get("paid_amount") and doc.paid_amount|float != 0 %}
+  <div class="meta-row">
+    <div class="meta-label">Paid Amount:</div>
+    <div class="meta-value">
+      {{ frappe.utils.fmt_money(doc.paid_amount, currency=doc.currency) if doc.get("currency") else doc.paid_amount }}
+    </div>
+  </div>
+{% endif %}
+
+{% if doc.get("change_amount") and doc.change_amount|float != 0 %}
+  <div class="meta-row">
+    <div class="meta-label">Change:</div>
+    <div class="meta-value">
+      {{ frappe.utils.fmt_money(doc.change_amount, currency=doc.currency) if doc.get("currency") else doc.change_amount }}
+    </div>
+  </div>
+{% endif %}
+
+      <!-- Advance Paid -->
+      {% if doc.get("advance_paid")|float != 0 %}
+
+        {{ meta_row(
+          "Advance Paid",
+          doc.get_formatted("advance_paid")
+        ) }}
+
+      {% endif %}
+
+      <!-- Allocated Advances -->
+      {% set allocated_advances = (
+        doc.get("advances") or []
+      ) | selectattr("allocated_amount") | list %}
+
+      {% if allocated_advances %}
+        <div class="meta-section">
+
+          <strong>Allocated Advances</strong>
+
+          {% for adv in allocated_advances %}
+
+            {{ meta_row(
+              adv.reference_name or "Advance",
+              adv.get_formatted("allocated_amount", doc)
+            ) }}
+
+          {% endfor %}
+
+        </div>
+      {% endif %}
+
+      <!-- Outstanding Amount -->
+      {% if doc.get("outstanding_amount") is not none %}
+
+        {{ meta_row(
+          "Outstanding",
+          doc.get_formatted("outstanding_amount"),
+          true
+        ) }}
+
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+</body>
+</html>
