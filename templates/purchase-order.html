@@ -48,7 +48,7 @@
           <td class="num">{{ it.uom or "" }}</td>
           <td class="num" style="white-space: nowrap">[[ rate-rupiah ]]</td>
           <td class="num"> [[ item-amount ]]</td>
-          {% if it.fg_item %} <td> {{ it.fg_item }} </td> {% endif %}
+          {% if doc.get('is_subcontracted') %} <td> {{ it.fg_item }} </td> {% endif %}
         </tr>
       {% endfor %}
     </tbody>
