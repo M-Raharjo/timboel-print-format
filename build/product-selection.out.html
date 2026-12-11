@@ -210,12 +210,17 @@
         {% set price_precision = 2 if price_amount != price_amount|int else 0 %}
         <tr>
           <td class="photocol">
-            {% set img = frappe.db.get_value("Item", it.item_code, "image") %}
+            {% set img = frappe.db.get_value(
+    "Item",
+    it.get("fg_item") or it.item_code,
+    "image"
+) %}
+
 {% if img %}
-<img src="{{ img }}"
-    style="max-width: 100%;
-    max-height: 20mm;
-    object-fit: contain;">
+  <img src="{{ img }}"
+       style="max-width: 100%;
+              max-height: 20mm;
+              object-fit: contain;">
 {% endif %}
           </td>
           <td class="itemcol">

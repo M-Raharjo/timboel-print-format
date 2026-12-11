@@ -1,8 +1,19 @@
 <div class="left muted">
+
     {% if doc.get("total_qty") %}
-    Total Qty: {{ doc.total_qty }}<br>
+        {% if doc.get("is_subcontracted") %}
+            Total Service Qty: {{ doc.total_qty }}<br>
+        {% else %}
+            Total Qty: {{ doc.total_qty }}<br>
+        {% endif %}
     {% endif %}
+
+    {% if doc.get("is_subcontracted") %}
+        Total FG Qty: {{ doc.items | sum(attribute="fg_item_qty") }}<br>
+    {% endif %}
+
     {% if doc.get("custom_total_cbm") %}
-    Total CBM: {{ doc.custom_total_cbm }}<br>
+        Total CBM: {{ doc.custom_total_cbm }}<br>
     {% endif %}
+
 </div>

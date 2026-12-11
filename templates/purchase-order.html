@@ -25,13 +25,16 @@
     <thead>
       <tr>
         <th class="photocol">Image</th>
+        {% if doc.get('is_subcontracted') %}
+            <th> Final Item </th> 
+            <th> Final Item QTY </th>
+        {% endif %}
         <th class="itemcol">Item</th>
         <th>Description</th>
         <th class="num">Qty</th>
         <th class="num">UOM</th>
         <th class="num">Rate</th>
         <th class="num">Amount</th>
-        {% if doc.get('is_subcontracted') %}<th> Final Item </th> {% endif %}
       </tr>
     </thead>
     <tbody>
@@ -40,6 +43,12 @@
           <td class="photocol">
             [[ row-image ]]
           </td>
+          {% if doc.get('is_subcontracted') %}
+
+           [[ row-finished-good ]] 
+           <td> {{it.fg_item_qty}} </td>
+
+           {% endif %}
           [[ row-item ]]
           <td>
             {% if it.description %}{{ it.description }}{% endif %}
@@ -48,7 +57,7 @@
           <td class="num">{{ it.uom or "" }}</td>
           <td class="num" style="white-space: nowrap">[[ rate-rupiah ]]</td>
           <td class="num"> [[ item-amount ]]</td>
-          {% if doc.get('is_subcontracted') %} <td> {{ it.fg_item }} </td> {% endif %}
+
         </tr>
       {% endfor %}
     </tbody>

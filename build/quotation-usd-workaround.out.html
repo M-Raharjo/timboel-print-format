@@ -283,12 +283,17 @@
       {% for it in doc.items %}
         <tr>
           <td class="photocol">
-            {% set img = frappe.db.get_value("Item", it.item_code, "image") %}
+            {% set img = frappe.db.get_value(
+    "Item",
+    it.get("fg_item") or it.item_code,
+    "image"
+) %}
+
 {% if img %}
-<img src="{{ img }}"
-    style="max-width: 100%;
-    max-height: 20mm;
-    object-fit: contain;">
+  <img src="{{ img }}"
+       style="max-width: 100%;
+              max-height: 20mm;
+              object-fit: contain;">
 {% endif %}
           </td>
           <td class="itemcol">
@@ -425,12 +430,23 @@
 <div class="row block" style="align-items:flex-start;">
 
   <div class="left muted">
+
     {% if doc.get("total_qty") %}
-    Total Qty: {{ doc.total_qty }}<br>
+        {% if doc.get("is_subcontracted") %}
+            Total Service Qty: {{ doc.total_qty }}<br>
+        {% else %}
+            Total Qty: {{ doc.total_qty }}<br>
+        {% endif %}
     {% endif %}
+
+    {% if doc.get("is_subcontracted") %}
+        Total FG Qty: {{ doc.items | sum(attribute="fg_item_qty") }}<br>
+    {% endif %}
+
     {% if doc.get("custom_total_cbm") %}
-    Total CBM: {{ doc.custom_total_cbm }}<br>
+        Total CBM: {{ doc.custom_total_cbm }}<br>
     {% endif %}
+
 </div>
 
   <div class="right">
