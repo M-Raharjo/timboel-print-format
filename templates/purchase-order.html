@@ -31,8 +31,7 @@
         <th class="num">UOM</th>
         <th class="num">Rate</th>
         <th class="num">Amount</th>
-        <th> Final Item </th>
-        <th> Final Item QTY </th>
+        {% if doc.get('is_subcontracted') %}<th> Final Item </th> {% endif %}
       </tr>
     </thead>
     <tbody>
@@ -47,10 +46,9 @@
           </td>
           <td class="num">{{ it.qty }}</td>
           <td class="num">{{ it.uom or "" }}</td>
-          <td classs="num" style="white-space: nowrap">[[ rate-rupiah ]]</td>
+          <td class="num" style="white-space: nowrap">[[ rate-rupiah ]]</td>
           <td class="num"> [[ item-amount ]]</td>
-          <td> {{ it.fg_item }} </td>
-          <td> {{ it.fg_item }} </td>
+          {% if it.fg_item %} <td> {{ it.fg_item }} </td> {% endif %}
         </tr>
       {% endfor %}
     </tbody>

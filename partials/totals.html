@@ -18,6 +18,7 @@
   </div>
 {% endmacro %}
 
+{% set party_currency = doc.get("party_account_currency") or doc.currency %}
 
 <!-- Totals -->
 <div class="row block" style="align-items:flex-start;">
@@ -28,10 +29,7 @@
     <div class="meta">
 
       <!-- Net Total -->
-      {{ meta_row(
-        "Net Total",
-        doc.get_formatted("net_total")
-      ) }}
+      {{ meta_row("Net Total", money(doc.net_total)) }}
 
       <!-- Taxes and Charges -->
       {% for tax in doc.get("taxes") or [] %}
@@ -46,9 +44,7 @@
 
           {{ meta_row(
             tax_label,
-            tax.get_formatted(
-              "tax_amount_after_discount_amount", doc
-            )
+            money(tax.tax_amount_after_discount_amount)
           ) }}
 
         {% endif %}
@@ -61,7 +57,7 @@
 
         {{ meta_row(
           "Document Discount",
-          doc.get_formatted("discount_amount")
+          money(doc.discount_amount)
         ) }}
 
       {% endif %}
@@ -69,7 +65,7 @@
       <!-- Grand Total -->
       {{ meta_row(
         "Grand Total",
-        doc.get_formatted("grand_total"),
+        money(doc.grand_total),
         true
       ) }}
 
@@ -79,7 +75,7 @@
 
         {{ meta_row(
           "Rounded Total",
-          doc.get_formatted("rounded_total")
+          money(doc.rounded_total)
         ) }}
 
       {% endif %}
@@ -93,7 +89,7 @@
 
         {{ meta_row(
           "Document Discount (Applied)",
-          doc.get_formatted("discount_amount")
+          money(doc.discount_amount)
         ) }}
 
       {% endif %}
@@ -105,7 +101,7 @@
 
         {{ meta_row(
           "Advance Paid",
-          doc.get_formatted("advance_paid")
+          money(doc.advance_paid, party_currency)
         ) }}
 
       {% endif %}
@@ -124,7 +120,7 @@
 
             {{ meta_row(
               adv.reference_name or "Advance",
-              adv.get_formatted("allocated_amount", doc)
+              money(adv.allocated_amount, party_currency)
             ) }}
 
           {% endfor %}
@@ -137,7 +133,7 @@
 
         {{ meta_row(
           "Outstanding",
-          doc.get_formatted("outstanding_amount"),
+          money(doc.outstanding_amount, party_currency),
           true
         ) }}
 

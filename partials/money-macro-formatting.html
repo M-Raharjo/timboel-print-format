@@ -1,0 +1,7 @@
+{% macro money(amount, currency=doc.currency) -%}
+  {{ frappe.utils.fmt_money(
+    amount,
+    precision=0 if currency == "IDR" else 2,
+    currency=currency
+  ) }}
+{%- endmacro %}

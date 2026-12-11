@@ -5,13 +5,20 @@
   <title>{{ doc.doctype }} {{ doc.name }}</title>
   <!DOCTYPE html>
 <span id="print-filename"
-      data-filename="{{ doc.name | e }} - {{ (doc.get('customer_name') or '') | e }}"
+      data-filename="{{ (doc.get('customer_name') or '') | e }} - {{ doc.name | e }}"
       style="display:none;">
 </span>
 
 <script>
   document.title = document.getElementById("print-filename").dataset.filename;
 </script>
+{% macro money(amount, currency=doc.currency) -%}
+  {{ frappe.utils.fmt_money(
+    amount,
+    precision=0 if currency == "IDR" else 2,
+    currency=currency
+  ) }}
+{%- endmacro %}
 <style>
 @page { size: A4; margin: 1mm; }
     body {
