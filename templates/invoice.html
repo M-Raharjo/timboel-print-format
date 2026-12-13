@@ -1,15 +1,8 @@
 <!DOCTYPE html>
-<span id="print-filename"
-      data-filename="{{ doc.name | e }} - {{ (doc.get('customer_name') or '') | e }}"
-      style="display:none;">
-</span>
-
-<script>
-  document.title = document.getElementById("print-filename").dataset.filename;
-</script>
 
 <html>
 <head>
+  [[ global-setting ]]
   <meta charset="UTF-8">
   <title>[[ title ]]</title>
     [[ styles ]]

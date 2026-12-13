@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <title>Packing Slip Labels</title> 
-    <!DOCTYPE html>
+    
 <span id="print-filename"
       data-filename="{{ (doc.get('customer_name') or '') | e }} - {{ doc.name | e }}"
       style="display:none;">
@@ -133,17 +133,6 @@
         {% set ps = frappe.get_doc("Packing Slip", ps_row.name) %}
         {% set crate_number = ps.get("from_case_no") %}
 
-        {% for item in ps.items %}
-
-          {% set customer_item_id = frappe.db.get_value(
-            "Item Customer Detail",
-            {
-              "parent": item.item_code,
-              "customer_name": doc.customer
-            },
-            "ref_code"
-          ) %}
-
           <div class="block" style="border-width: 2px 0 2px 0; border-style: solid; border-color: black; break-inside: avoid-page; padding: 2mm 0 2mm 0;">
             <div class="row block">
               <div class="left">
@@ -162,6 +151,18 @@
                 </div>
               </div>
             </div>
+        {% for item in ps.items %}
+
+          {% set customer_item_id = frappe.db.get_value(
+            "Item Customer Detail",
+            {
+              "parent": item.item_code,
+              "customer_name": doc.customer
+            },
+            "ref_code"
+          ) %}
+
+
 
             <div class="row block">
               <div class="left">
@@ -233,10 +234,10 @@
                 </div>
               </div>
             </div>
-          </div>
+
 
         {% endfor %}
-
+          </div>
       {% endfor %}
 
     </div>
