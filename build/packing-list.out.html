@@ -3,24 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <title>{{ doc.doctype }} {{ doc.name }}</title>
-  
-<span id="print-filename"
-      data-filename="{{ (doc.get('customer_name') or '') | e }} - {{ doc.name | e }}"
-      style="display:none;">
-</span>
+  <style>
+    @page { size: A4; margin: 1mm; }
 
-<script>
-  document.title = document.getElementById("print-filename").dataset.filename;
-</script>
-{% macro money(amount, currency=doc.currency) -%}
-  {{ frappe.utils.fmt_money(
-    amount,
-    precision=0 if currency == "IDR" else 2,
-    currency=currency
-  ) }}
-{%- endmacro %}
-<style>
-@page { size: A4; margin: 1mm; }
     body {
       margin: 1mm;
       padding: 0;
@@ -28,10 +13,11 @@
       font-size: 8pt;
       color: #000;
     }
+
     /*div {
       border: 1px solid black;
     }*/
-    
+
     .print-format,
     .print-format-wrapper,
     .print-heading,
@@ -41,7 +27,7 @@
       margin: 5px !important;
       padding: 5px !important;
     }
-    
+
     .print-format {
       width: 100% !important;
       max-width: 100% !important;
@@ -72,25 +58,44 @@
     .doc-id { font-size: 9pt; font-weight: bold; }
     .muted { opacity: 0.9; }
     .block { margin: 5px 0; }
-    .meta-row {font-size:8pt; display: flex; justify-content: space-between; }
-    .meta-label { font-weight: bold; text-align: left; }
-    .meta-value { text-align: right;}
 
-    table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: auto; }
+    .meta-row {
+      font-size: 8pt;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .meta-label {
+      font-weight: bold;
+      text-align: left;
+    }
+
+    .meta-value {
+      text-align: right;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      table-layout: auto;
+    }
+
     th {
       font-size: 9pt;
       text-align: left;
       border-bottom: 1px solid #000;
     }
+
     td {
       font-size: 8pt;
-      
     }
+
     tr {
       border-bottom: 1px dotted #999;
     }
 
-    .num { width:1%; text-align: right; white-space: nowrap; }
+    .num { width: 1%; text-align: right; white-space: nowrap; }
     .itemcol { width: 1%; white-space: nowrap; }
     .photocol { width: 18%; }
 
@@ -102,19 +107,40 @@
     .no-border td { border-bottom: none; }
 
     .qr-node {
-    display: inline-block;
+      display: inline-block;
     }
 
     .qr-node img,
     .qr-node canvas {
       display: block;
-      }
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
 
-    @media print { body { margin: 0; } }
+    @media print {
+      body { margin: 0; }
+    }
 </style>
 </head>
 
 <body>
+  
+<span id="print-filename"
+      data-filename="{{ (doc.get('customer_name') or '') | e }} - {{ doc.name | e }}"
+      style="display:none;">
+</span>
+
+<script>
+  document.title = document.getElementById("print-filename").dataset.filename;
+</script>
+{% macro money(amount, currency=doc.currency) -%}
+  {{ frappe.utils.fmt_money(
+    amount,
+    precision=0 if currency == "IDR" else 2,
+    currency=currency
+  ) }}
+{%- endmacro %}
     <!-- Header -->
    {% set is_submittable = frappe.get_meta(doc.doctype).is_submittable %}
 
