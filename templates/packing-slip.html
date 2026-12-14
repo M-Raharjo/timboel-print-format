@@ -22,11 +22,10 @@
       ) %}
 
       {% set total_crates = packing_slips | length %}
-
-      {% for ps_row in packing_slips %}
-
         {% set ps = frappe.get_doc("Packing Slip", ps_row.name) %}
         {% set crate_number = ps.get("from_case_no") %}
+
+      {% for ps_row in packing_slips %}
 
         <div class="block" style="border-top: 2px solid black; border-bottom: 2px solid black; break-inside: avoid-page; padding: 2mm 0;">
 
