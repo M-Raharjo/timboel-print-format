@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Packing Slip Label</title>
+    [[ styles ]]
+  </head>
+
+  <body>
+    [[ global-setting ]]
+
+    <div class="print-format">
+
+      {% set dn = frappe.get_doc(
+        "Delivery Note",
+        doc.delivery_note
+      ) %}
+
+      {% set packing_slips = frappe.get_all(
+        "Packing Slip",
+        filters={
+          "delivery_note": doc.delivery_note,
+          "docstatus": ["!=", 2]
+        },
+        fields=["name"]
+      ) %}
+
+      {% set total_crates = packing_slips | length %}
+      {% set crate_number = doc.from_case_no %}
+
+      <div class="block" style="border-top: 2px solid black; border-bottom: 2px solid black; break-inside: avoid-page; padding: 2mm 0;">
+
+        <!-- CRATE HEADER -->
+
+        <div class="row block">
+
+          <div class="left" style="flex: 1; width: auto; min-width: 0;">
+            <div class="muted">CUSTOMER</div>
+            <div class="doc-id" style="font-size: 2rem;">
+              {{ dn.customer_name or dn.customer }}
+            </div>
+          </div>
+
+          <div class="right" style="width: auto; white-space: nowrap;">
+            <div class="muted">CRATE</div>
+            <div class="doc-id" style="font-size: 2rem;">
+              {{ crate_number }}/{{ total_crates }}
+            </div>
+          </div>
+
+        </div>
+
+        <!-- COLUMN HEADINGS -->
+
+        <div class="row block" style="border-top: 1px solid black; padding-top: 1mm; gap: 4mm;">
+
+          <div class="left muted" style="flex: 1; width: auto; min-width: 0;">
+            ITEM DETAILS
+          </div>
+
+          <div class="muted" style="flex: 0 0 18mm; text-align: center;">
+            QTY
+          </div>
+
+          <div class="muted" style="flex: 0 0 28mm; text-align: center;">
+            SCAN
+          </div>
+
+        </div>
+
+        <!-- ITEM LOOP -->
+
+        {% for item in doc.items %}
+
+          {% set customer_item_id = frappe.db.get_value(
+            "Item Customer Detail",
+            {
+              "parent": item.item_code,
+              "customer_name": dn.customer
+            },
+            "ref_code"
+          ) %}
+
+          {% set item_master = frappe.db.get_value(
+            "Item",
+            item.item_code,
+            [
+              "item_name",
+              "custom_panjang",
+              "custom_lebar",
+              "custom_tinggi",
+              "custom_cbm",
+              "weight_per_unit"
+            ],
+            as_dict=1
+          ) %}
+
+          {% if not loop.first %}
+            <div style="border-top: 1px dashed #999;"></div>
+          {% endif %}
+
+          <div class="row block" style="align-items: center; gap: 4mm; padding: 1mm 0; margin: 0; break-inside: avoid-page;">
+
+            <!-- ITEM DETAILS -->
+
+            <div class="left" style="flex: 1; width: auto; min-width: 0;">
+
+              <div class="doc-id" style="font-size: 1.25rem;">
+                {{ item.item_code }}
+              </div>
+
+              {% if item_master and item_master.item_name %}
+                <div style="font-size: 1rem;">
+                  {{ item_master.item_name }}
+                </div>
+              {% endif %}
+
+              {% if customer_item_id %}
+                <div>
+                  Ref: {{ customer_item_id }}
+                </div>
+              {% endif %}
+
+              {% if item_master %}
+
+                {% if item_master.custom_panjang and item_master.custom_lebar and item_master.custom_tinggi %}
+                  <div class="muted">
+                    {{ item_master.custom_panjang }} x
+                    {{ item_master.custom_lebar }} x
+                    {{ item_master.custom_tinggi }} cm
+                  </div>
+                {% endif %}
+
+                {% if item_master.custom_cbm or item_master.weight_per_unit %}
+
+                  <div class="muted">
+
+                    {% if item_master.custom_cbm %}
+                      {{ item_master.custom_cbm }} CBM
+                    {% endif %}
+
+                    {% if item_master.custom_cbm and item_master.weight_per_unit %}
+                      &middot;
+                    {% endif %}
+
+                    {% if item_master.weight_per_unit %}
+                      {{ item_master.weight_per_unit }} kg
+                    {% endif %}
+
+                  </div>
+
+                {% endif %}
+
+              {% endif %}
+
+            </div>
+
+            <!-- QUANTITY -->
+
+            <div style="flex: 0 0 18mm; text-align: center;">
+
+              <div class="doc-id" style="font-size: 2rem;">
+                {{ item.qty | int if item.qty == (item.qty | int) else item.qty }}
+              </div>
+
+            </div>
+
+            <!-- QR CODE -->
+
+            <div style="flex: 0 0 28mm; text-align: center;">
+
+              <div class="qr-node"
+                   data-qr="{{ item.item_code | e }}"
+                   style="width: 20mm; height: 20mm; padding: 4mm; box-sizing: content-box; background: white;">
+              </div>
+
+            </div>
+
+          </div>
+
+        {% endfor %}
+
+        <!-- CRATE SUMMARY -->
+
+        {% if doc.items | length > 1 %}
+
+          {% set total_qty = doc.items | sum(attribute="qty") %}
+
+          <div class="row block" style="border-top: 1px solid black; padding-top: 1mm;">
+
+            <div class="left doc-id">
+              {{ doc.items | length }} ITEM LINES
+            </div>
+
+            <div class="right doc-id">
+              TOTAL QTY:
+              {{ total_qty | int if total_qty == (total_qty | int) else total_qty }}
+            </div>
+
+          </div>
+
+        {% endif %}
+
+      </div>
+
+    </div>
+
+    [[ qr-script ]]
+
+  </body>
+</html>
