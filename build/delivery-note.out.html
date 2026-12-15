@@ -41,7 +41,8 @@
     }
 
     .left {
-      width: 40%;
+      flex: 1;
+      min-width: 0;
       text-align: left;
     }
 
@@ -51,7 +52,8 @@
     }
 
     .right {
-      width: 40%;
+      flex: 1;
+      min-width: 0;
       text-align: right;
     }
 
@@ -215,58 +217,58 @@
 
   <div class="right">
     <div class="shipping-meta">
+  <table>
+    <tbody>
       {% if doc.get("shipping_rule") %}
-        <div class="meta-row">
-          <div class="meta-label">Shipping Rule:</div>
-          <div class="meta-value">{{ doc.shipping_rule }}</div>
-        </div>
+      <tr>
+        <td class="meta-label">Shipping Rule:</td>
+        <td class="meta-value">{{ doc.shipping_rule }}</td>
+      </tr>
       {% endif %}
 
       {% if doc.get("incoterm") %}
-        <div class="meta-row">
-          <div class="meta-label">Incoterm:</div>
-          <div class="meta-value">{{ doc.incoterm }}</div>
-        </div>
+      <tr>
+        <td class="meta-label">Incoterm:</td>
+        <td class="meta-value">{{ doc.incoterm }}</td>
+      </tr>
       {% endif %}
 
       {% if doc.get("named_place") %}
-        <div class="meta-row">
-          <div class="meta-label">Named Place:</div>
-          <div class="meta-value">{{ doc.named_place }}</div>
-        </div>
+      <tr>
+        <td class="meta-label">Named Place:</td>
+        <td class="meta-value">{{ doc.named_place }}</td>
+      </tr>
       {% endif %}
 
       {% if doc.get("tc_name") %}
-        <div class="meta-row">
-          <div class="meta-label">Shipping Terms:</div>
-          <div class="meta-value">{{ doc.tc_name }}</div>
-        </div>
+      <tr>
+        <td class="meta-label">Shipping Terms:</td>
+        <td class="meta-value">{{ doc.tc_name }}</td>
+      </tr>
       {% endif %}
 
       {% if doc.get("transporter") %}
-        <div class="meta-row">
-          <div class="meta-label">Transporter:</div>
-          <div class="meta-value">{{ doc.transporter }}</div>
-        </div>
+      <tr>
+        <td class="meta-label">Transporter:</td>
+        <td class="meta-value">{{ doc.transporter }}</td>
+      </tr>
       {% endif %}
 
-        {% if doc.get("driver") %}
-        <div class="meta-row">
-            <div class="meta-label">Driver:</div>
-            {% if doc.get("driver_name") %}
-            <div class="meta-value">{{ doc.driver_name }}</div>
-            {% else %}
-            <div class="meta-value">{{ doc.driver }}</div>
-            {% endif %}
-        </div>
-        {% endif %}
-
-       {% if doc.get("vehicle_no") %}
-        <div class="meta-row">
-          <div class="meta-label">Vehicle No:</div>
-          <div class="meta-value">{{ doc.vehicle_no }}</div>
-        </div>
+      {% if doc.get("driver") %}
+      <tr>
+        <td class="meta-label">Driver:</td>
+        <td class="meta-value">{{ doc.get("driver_name") or doc.driver }}</td>
+      </tr>
       {% endif %}
+
+      {% if doc.get("vehicle_no") %}
+      <tr>
+        <td class="meta-label">Vehicle No:</td>
+        <td class="meta-value">{{ doc.vehicle_no }}</td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
 </div>
   </div>
 </div>
