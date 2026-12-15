@@ -136,11 +136,8 @@
 <td class="num">
 {{ it.qty }} {{ it.uom or "" }}
 </td>
-
-
             <td class="num">
-
-              <span class="doc-id">{{ ps.name }}</span> <br>
+              <span class="doc-id">{{ ps.from_case_no }}</span> <br>
 
               {% if box_l and box_w and box_h %}
                 {{ box_l }}x{{ box_w }}x{{ box_h }}Cm <br>
@@ -157,6 +154,10 @@
               {% if gross_weight %}
                 GW:{{ gross_weight }}{{gross_weight_uom}}
               {% endif %}
+
+              {% if it.customs_tariff_number %}
+                HS:{{ it.customs_tariff_number }}
+              {% endif %}              
             </td>
           </tr>
         {% endfor %}
