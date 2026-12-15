@@ -52,9 +52,14 @@
     }
 
     .right {
-      flex: 1;
+      flex: 0 1 auto;
       min-width: 0;
       text-align: right;
+    }
+
+    .header-row > .left,
+    .header-row > .right {
+      flex: 1;
     }
 
     .doc-id { font-size: 9pt; font-weight: bold; }
@@ -66,6 +71,16 @@
       border-collapse: collapse;
       margin-top: 6px;
       table-layout: auto;
+    }
+
+    table.compact {
+      margin-top: 2px;
+    }
+
+    table.compact th,
+    table.compact td {
+      padding: 0 2px !important;
+      line-height: 1.1;
     }
 
     th {
@@ -144,7 +159,7 @@
     {{ "DRAFT" if doc.docstatus == 0 else "CANCELLED" }}
   </div>
 {% endif %}
-  <div class="row block">
+  <div class="row block header-row">
     <div class="left">
       <div class="doc-id">{{ doc.doctype }}: {{ doc.name }}</div>
         <div class="muted">
@@ -223,7 +238,7 @@
 {% endif %}
 
     <div class="shipping-meta">
-  <table>
+  <table class="compact">
     <tbody>
       {% if doc.get("shipping_rule") %}
       <tr>
@@ -447,7 +462,7 @@
 </div>
 
   <div class="right">
-    <table>
+    <table class="compact">
       <tbody>
 
         <!-- Net Total -->

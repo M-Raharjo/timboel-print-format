@@ -47,9 +47,14 @@
     }
 
     .right {
-      flex: 1;
+      flex: 0 1 auto;
       min-width: 0;
       text-align: right;
+    }
+
+    .header-row > .left,
+    .header-row > .right {
+      flex: 1;
     }
 
     .doc-id { font-size: 9pt; font-weight: bold; }
