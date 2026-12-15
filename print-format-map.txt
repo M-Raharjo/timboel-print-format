@@ -9,3 +9,4 @@ sales-order.out.html|Sales Order V1
 packing-list.out.html|Packing List V1
 packing-slip.out.html|Packing Slip V1
 packing-slip-per-crate.out.html|Packing Slip per Crate
+shipping-instruction.out.html|Shipping Instruction V1
