@@ -351,7 +351,8 @@
               "custom_lebar",
               "custom_tinggi",
               "custom_cbm",
-              "weight_per_unit"
+              "weight_per_unit",
+              'customs_tariff_number'
             ],
             as_dict=1
           ) %}
@@ -465,11 +466,16 @@
 <td>
   {% if it.description %}
     {{ it.description | striptags }}
-  {% endif %}
+  {% endif %} <br> <br>
+
+  {% if item_master and item_master.customs_tariff_number %}
+    HS: {{ item_master.customs_tariff_number }}<br>
+  {% endif %}   
+
 </td>
 
 <td class="num">
-{{ it.qty }} {{ it.uom or "" }}
+{{ it.qty }} {{ it.stock_uom or "" }}
 </td>
             <td class="num">
               <span class="doc-id">Crate No: {{ ps.from_case_no }}</span> <br>
@@ -489,10 +495,7 @@
               {% if gross_weight %}
                 GW:{{ gross_weight }}{{gross_weight_uom}}
               {% endif %}
-
-              {% if it.customs_tariff_number %}
-                HS:{{ it.customs_tariff_number }}
-              {% endif %}              
+         
             </td>
           </tr>
         {% endfor %}
