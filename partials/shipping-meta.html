@@ -3,50 +3,50 @@
     <tbody>
       {% if doc.get("shipping_rule") %}
       <tr>
-        <td class="meta-label">Shipping Rule:</td>
-        <td class="meta-value">{{ doc.shipping_rule }}</td>
+        <td><strong>Shipping Rule:</strong></td>
+        <td>{{ doc.shipping_rule }}</td>
       </tr>
       {% endif %}
 
       {% if doc.get("incoterm") %}
       <tr>
-        <td class="meta-label">Incoterm:</td>
-        <td class="meta-value">{{ doc.incoterm }}</td>
+        <td><strong>Incoterm:</strong></td>
+        <td>{{ doc.incoterm }}</td>
       </tr>
       {% endif %}
 
       {% if doc.get("named_place") %}
       <tr>
-        <td class="meta-label">Named Place:</td>
-        <td class="meta-value">{{ doc.named_place }}</td>
+        <td><strong>Named Place:</strong></td>
+        <td>{{ doc.named_place }}</td>
       </tr>
       {% endif %}
 
       {% if doc.get("tc_name") %}
       <tr>
-        <td class="meta-label">Shipping Terms:</td>
-        <td class="meta-value">{{ doc.tc_name }}</td>
+        <td><strong>Shipping Terms:</strong></td>
+        <td>{{ doc.tc_name }}</td>
       </tr>
       {% endif %}
 
       {% if doc.get("transporter") %}
       <tr>
-        <td class="meta-label">Transporter:</td>
-        <td class="meta-value">{{ doc.transporter }}</td>
+        <td><strong>Transporter:</strong></td>
+        <td>{{ doc.transporter }}</td>
       </tr>
       {% endif %}
 
       {% if doc.get("driver") %}
       <tr>
-        <td class="meta-label">Driver:</td>
-        <td class="meta-value">{{ doc.get("driver_name") or doc.driver }}</td>
+        <td><strong>Driver:</strong></td>
+        <td>{{ doc.get("driver_name") or doc.driver }}</td>
       </tr>
       {% endif %}
 
       {% if doc.get("vehicle_no") %}
       <tr>
-        <td class="meta-label">Vehicle No:</td>
-        <td class="meta-value">{{ doc.vehicle_no }}</td>
+        <td><strong>Vehicle No:</strong></td>
+        <td>{{ doc.vehicle_no }}</td>
       </tr>
       {% endif %}
     </tbody>
