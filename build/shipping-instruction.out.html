@@ -80,7 +80,7 @@
     }
 
     .doc-id { font-size: 9pt; font-weight: bold; }
-    .muted { opacity: 0.9; }
+    .muted { opacity: 0.8; }
     .block { margin: 5px 0; }
 
     table {
@@ -142,6 +142,7 @@
     }
 </style>
 </head>
+
 <body>
     <!-- Header -->
    {% set is_submittable = frappe.get_meta(doc.doctype).is_submittable %}
@@ -206,241 +207,196 @@
     </div>
   </div>
 
-<!-- Shipping Instruction Information, 
+  <!-- Stuffing Instruction -->
+  <div class="block" style="border: 2px solid black; padding: 10px; ">
+    <div class="doc-id">STUFFING INSTRUCTION</div>
 
-What Maerks want:
+    <div class="row block">
+      <div class="left">
+        <div class="doc-id">21 December 2026 — 08:00 WIB</div>
+        <div class="'muter">Requested Schedule</div>
+        <strong>PT Timboel - Produksi Tirto</strong><br>
+        Tirto, Bantul, Yogyakarta, Indonesia
+      </div>
 
-    Shipment number
-    Container number
-    Total number of packages
-    Type of package being shipped
-    Gross weight of the cargo
-    Terms of payment
-    Cargo description
-    Shipper’s name & address
-    Consignee’s name & address
-    Other mandatory details under local customs or regulations (related to country of export and import)
- -->
-<div class="block">
-  <div class="doc-id">STUFFING INSTRUCTION</div>
-
-  <div class="row">
-    <div class="left">
-      <div class="meta-label">Stuffing Date &amp; Time</div>
-      <div class="doc-id">21 December 2026</div>
-      <div class="doc-id">08:00 WIB</div>
-    </div>
-
-    <div class="right">
-      <div class="meta-label">Stuffing Location</div>
-      PT Timboel - Produksi Tirto<br>
-      Tirto, Bantul, Yogyakarta<br>
-      PIC: Loading Supervisor<br>
-      +62 812 0000 0000
-    </div>
-  </div>
-</div>
-
-<div class="block">
-  <div class="doc-id">TRANSPORT &amp; ROUTING</div>
-
-  <div class="row">
-    <div class="left">
-      <div class="meta-row">
-        <span class="meta-label">Forwarder</span>
-        <span class="meta-value">ABC Logistics</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Shipping Line</span>
-        <span class="meta-value">Maersk</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Container</span>
-        <span class="meta-value">1 x 40' HC</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Incoterms</span>
-        <span class="meta-value">FOB Semarang</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Booking No.</span>
-        <span class="meta-value">BKG123456</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Vessel / Voyage</span>
-        <span class="meta-value">Pending</span>
-      </div>
-    </div>
-
-    <div class="right">
-      <div class="meta-row">
-        <span class="meta-label">Place of Receipt</span>
-        <span class="meta-value">Semarang</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Port of Loading</span>
-        <span class="meta-value">Semarang</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Port of Discharge</span>
-        <span class="meta-value">Felixstowe</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Place of Delivery</span>
-        <span class="meta-value">Felixstowe</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">ETD</span>
-        <span class="meta-value">23 Dec 2026</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">ETA</span>
-        <span class="meta-value">Pending</span>
+      <div class="right">
+        <strong>Stuffing Contact</strong><br>
+        Loading Supervisor<br>
+        +62 812 0000 0000
       </div>
     </div>
   </div>
-</div>
 
-<div class="block">
-  <div class="doc-id">BILL OF LADING PARTIES</div>
-
-  <div class="row block">
-    <div class="left">
-      <div class="meta-label">Shipper</div>
-      PT Timboel<br>
-      Full registered address<br>
-      Indonesia
-    </div>
-
-    <div class="right">
-      <div class="meta-label">Consignee</div>
-      ABC Furniture Ltd.<br>
-      Full registered address<br>
-      United Kingdom
-    </div>
-  </div>
-
+  <!-- Transport & Routing -->
   <div class="block">
-    <div class="meta-label">Notify Party</div>
-    Same as consignee
+    <div class="doc-id">TRANSPORT &amp; ROUTING</div>
+
+    <table class="compact">
+      <tbody>
+        <tr>
+          <td><strong>Forwarder:</strong></td>
+          <td>ABC Logistics</td>
+          <td><strong>Place of Receipt:</strong></td>
+          <td>Semarang</td>
+        </tr>
+        <tr>
+          <td><strong>Shipping Line:</strong></td>
+          <td>Maersk</td>
+          <td><strong>Port of Loading:</strong></td>
+          <td>Semarang</td>
+        </tr>
+        <tr>
+          <td><strong>Container:</strong></td>
+          <td>1 x 40' HC</td>
+          <td><strong>Port of Discharge:</strong></td>
+          <td>Felixstowe</td>
+        </tr>
+        <tr>
+          <td><strong>Incoterms:</strong></td>
+          <td>FOB Semarang</td>
+          <td><strong>Place of Delivery:</strong></td>
+          <td>Felixstowe</td>
+        </tr>
+        <tr>
+          <td><strong>Booking No:</strong></td>
+          <td>BKG123456</td>
+          <td><strong>ETD:</strong></td>
+          <td>23 Dec 2026</td>
+        </tr>
+        <tr>
+          <td><strong>Vessel / Voyage:</strong></td>
+          <td>Pending</td>
+          <td><strong>ETA:</strong></td>
+          <td>Pending</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
-</div>
 
-<div class="block">
-  <div class="doc-id">CARGO DECLARATION</div>
+  <!-- Bill of Lading Parties -->
+  <div class="block">
+    <div class="doc-id">BILL OF LADING PARTIES</div>
 
-  <div class="row">
-    <div class="left">
-      <div class="meta-row">
-        <span class="meta-label">Container No.</span>
-        <span class="meta-value">Pending</span>
+    <div class="row block">
+      <div class="left">
+        <strong>Shipper</strong><br>
+        PT Timboel<br>
+        Full registered address<br>
+        Indonesia
       </div>
-    </div>
 
-    <div class="right">
-      <div class="meta-row">
-        <span class="meta-label">Seal No.</span>
-        <span class="meta-value">Pending</span>
+      <div class="left">
+        <strong>Consignee</strong><br>
+        ABC Furniture Ltd.<br>
+        Full registered address<br>
+        United Kingdom
       </div>
-    </div>
-  </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Marks &amp; Nos.</th>
-        <th>Description of Goods</th>
-        <th class="itemcol">HS Code</th>
-        <th class="num">Packages</th>
-        <th class="num">Gross kg</th>
-        <th class="num">CBM</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr>
-        <td>ABC / 001-030</td>
-        <td>Aluminium Decorative Sculptures</td>
-        <td class="itemcol">XXXXXX</td>
-        <td class="num">30 Crates</td>
-        <td class="num">3,250</td>
-        <td class="num">42.50</td>
-      </tr>
-      <tr>
-        <td>ABC / 031-040</td>
-        <td>Wooden Decorative Sculptures</td>
-        <td class="itemcol">XXXXXX</td>
-        <td class="num">10 Crates</td>
-        <td class="num">1,000</td>
-        <td class="num">20.00</td>
-      </tr>
-    </tbody>
-
-    <tfoot>
-      <tr>
-        <th colspan="3">Total</th>
-        <th class="num">40 Crates</th>
-        <th class="num">4,250</th>
-        <th class="num">62.50</th>
-      </tr>
-    </tfoot>
-  </table>
-
-  <div class="muted">Cargo measurements are estimated.</div>
-</div>
-
-<div class="block">
-  <div class="doc-id">FREIGHT &amp; BL INSTRUCTIONS</div>
-
-  <div class="row">
-    <div class="left">
-      <div class="meta-row">
-        <span class="meta-label">Freight Terms</span>
-        <span class="meta-value">Collect</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Freight Payer</span>
-        <span class="meta-value">Consignee</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Place of Payment</span>
-        <span class="meta-value">Destination</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Place of BL Issue</span>
-        <span class="meta-value">Semarang</span>
-      </div>
-    </div>
-
-    <div class="right">
-      <div class="meta-row">
-        <span class="meta-label">BL Type</span>
-        <span class="meta-value">Negotiable</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Release Method</span>
-        <span class="meta-value">Original BL</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Originals</span>
-        <span class="meta-value">3</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">Copies</span>
-        <span class="meta-value">3</span>
+      <div class="left">
+        <strong>Notify Party</strong><br>
+        Same as consignee
       </div>
     </div>
   </div>
-</div>
 
-<div class="block">
-  <div class="doc-id">ADDITIONAL INSTRUCTIONS</div>
+  <!-- Cargo Declaration -->
+  <div class="block">
+    <div class="doc-id">CARGO DECLARATION</div>
 
-  <div>
-    Confirm stuffing schedule and container availability.<br>
-    Provide draft BL for approval before issuance.
+    <div class="block">
+      <strong>Container No:</strong> Pending |
+      <strong>Seal No:</strong> Pending
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Marks &amp; Nos.</th>
+          <th>Description of Goods</th>
+          <th class="itemcol">HS Code</th>
+          <th class="num">Packages</th>
+          <th class="num">Gross kg</th>
+          <th class="num">CBM</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>ABC / 001-030</td>
+          <td>Aluminium Decorative Sculptures</td>
+          <td class="itemcol">XXXXXX</td>
+          <td class="num">30 Crates</td>
+          <td class="num">3,250</td>
+          <td class="num">42.50</td>
+        </tr>
+        <tr>
+          <td>ABC / 031-040</td>
+          <td>Wooden Decorative Sculptures</td>
+          <td class="itemcol">XXXXXX</td>
+          <td class="num">10 Crates</td>
+          <td class="num">1,000</td>
+          <td class="num">20.00</td>
+        </tr>
+      </tbody>
+
+      <tfoot>
+        <tr>
+          <td colspan="3"><strong>Total</strong></td>
+          <td class="num"><strong>40 Crates</strong></td>
+          <td class="num"><strong>4,250</strong></td>
+          <td class="num"><strong>62.50</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="muted">
+      Cargo measurements are estimated.
+    </div>
   </div>
-</div>
+
+  <!-- Freight & BL Instructions -->
+  <div class="block">
+    <div class="doc-id">FREIGHT &amp; BL INSTRUCTIONS</div>
+
+    <table class="compact">
+      <tbody>
+        <tr>
+          <td><strong>Freight Terms:</strong></td>
+          <td>Collect</td>
+          <td><strong>BL Type:</strong></td>
+          <td>Negotiable BL</td>
+        </tr>
+        <tr>
+          <td><strong>Freight Payer:</strong></td>
+          <td>Consignee</td>
+          <td><strong>Release Method:</strong></td>
+          <td>Original BL</td>
+        </tr>
+        <tr>
+          <td><strong>Place of Payment:</strong></td>
+          <td>Destination</td>
+          <td><strong>Originals:</strong></td>
+          <td>3</td>
+        </tr>
+        <tr>
+          <td><strong>Place of BL Issue:</strong></td>
+          <td>Semarang</td>
+          <td><strong>Copies:</strong></td>
+          <td>3</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Additional Instructions -->
+  <div class="block">
+    <div class="doc-id">ADDITIONAL INSTRUCTIONS</div>
+
+    <div>
+      Confirm stuffing schedule and container availability.<br>
+      Provide draft BL for approval before issuance.
+    </div>
+  </div>
 
 </body>
 </html>
