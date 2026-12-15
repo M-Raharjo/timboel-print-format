@@ -403,29 +403,28 @@
   {% endif %}
 
   {% macro meta_row(label, value, emphasis=false) %}
-  <div class="meta-row">
-    <div class="meta-label">
+  <tr>
+    <td>
       {% if emphasis %}
-        <b>{{ label }}:</b>
+        <strong>{{ label }}:</strong>
       {% else %}
         {{ label }}:
       {% endif %}
-    </div>
-
-    <div class="meta-value">
+    </td>
+    <td class="num">
       {% if emphasis %}
-        <b>{{ value }}</b>
+        <strong>{{ value }}</strong>
       {% else %}
         {{ value }}
       {% endif %}
-    </div>
-  </div>
+    </td>
+  </tr>
 {% endmacro %}
 
 {% set party_currency = doc.get("party_account_currency") or doc.currency %}
 
 <!-- Totals -->
-<div class="row block" style="align-items:flex-start;">
+<div class="row block">
 
   <div class="left muted">
 
@@ -448,124 +447,128 @@
 </div>
 
   <div class="right">
-    <div class="meta">
+    <table>
+      <tbody>
 
-      <!-- Net Total -->
-      {{ meta_row("Net Total", money(doc.net_total)) }}
+        <!-- Net Total -->
+        {{ meta_row("Net Total", money(doc.net_total)) }}
 
-      <!-- Taxes and Charges -->
-      {% for tax in doc.get("taxes") or [] %}
-        {% if tax.get("category") != "Valuation"
-          and tax.tax_amount_after_discount_amount|float != 0 %}
+        <!-- Taxes and Charges -->
+        {% for tax in doc.get("taxes") or [] %}
+          {% if tax.get("category") != "Valuation"
+            and tax.tax_amount_after_discount_amount|float != 0 %}
 
-          {% set tax_label = tax.description or "Charge" %}
+            {% set tax_label = tax.description or "Charge" %}
 
-          {% if tax.get("add_deduct_tax") == "Deduct" %}
-            {% set tax_label = tax_label ~ " (Deduct)" %}
+            {% if tax.get("add_deduct_tax") == "Deduct" %}
+              {% set tax_label = tax_label ~ " (Deduct)" %}
+            {% endif %}
+
+            {{ meta_row(
+              tax_label,
+              money(tax.tax_amount_after_discount_amount)
+            ) }}
+
           {% endif %}
+        {% endfor %}
+
+        <!-- Cash / Non-Trade Discount -->
+        {% if doc.get("discount_amount")|float != 0
+          and doc.get("is_cash_or_non_trade_discount")
+          and doc.get("apply_discount_on") == "Grand Total" %}
 
           {{ meta_row(
-            tax_label,
-            money(tax.tax_amount_after_discount_amount)
+            "Document Discount",
+            money(doc.discount_amount)
           ) }}
 
         {% endif %}
-      {% endfor %}
 
-      <!-- Cash / Non-Trade Discount -->
-      {% if doc.get("discount_amount")|float != 0
-        and doc.get("is_cash_or_non_trade_discount")
-        and doc.get("apply_discount_on") == "Grand Total" %}
-
+        <!-- Grand Total -->
         {{ meta_row(
-          "Document Discount",
-          money(doc.discount_amount)
+          "Grand Total",
+          money(doc.grand_total),
+          true
         ) }}
 
-      {% endif %}
+        <!-- Rounded Total -->
+        {% if doc.get("rounded_total")|float != 0
+          and doc.rounded_total != doc.grand_total %}
 
-      <!-- Grand Total -->
-      {{ meta_row(
-        "Grand Total",
-        money(doc.grand_total),
-        true
-      ) }}
+          {{ meta_row(
+            "Rounded Total",
+            money(doc.rounded_total)
+          ) }}
 
-      <!-- Rounded Total -->
-      {% if doc.get("rounded_total")|float != 0
-        and doc.rounded_total != doc.grand_total %}
+        {% endif %}
 
-        {{ meta_row(
-          "Rounded Total",
-          money(doc.rounded_total)
-        ) }}
+        <!-- Informational Discount -->
+        {% if doc.get("discount_amount")|float != 0
+          and not (
+            doc.get("is_cash_or_non_trade_discount")
+            and doc.get("apply_discount_on") == "Grand Total"
+          ) %}
 
-      {% endif %}
+          {{ meta_row(
+            "Document Discount (Applied)",
+            money(doc.discount_amount)
+          ) }}
 
-      <!-- Informational Discount -->
-      {% if doc.get("discount_amount")|float != 0
-        and not (
-          doc.get("is_cash_or_non_trade_discount")
-          and doc.get("apply_discount_on") == "Grand Total"
-        ) %}
+        {% endif %}
 
-        {{ meta_row(
-          "Document Discount (Applied)",
-          money(doc.discount_amount)
-        ) }}
-
-      {% endif %}
-
-      {% if doc.get("payments") and doc.payments|length %}
+        {% if doc.get("payments") and doc.payments|length %}
   {% for p in doc.payments %}
     {% if p.amount and p.amount|float != 0 %}
-      <div class="meta-row">
-        <div class="meta-label">{{ p.mode_of_payment }}:</div>
-        <div class="meta-value">
-          {{ frappe.utils.fmt_money(p.amount, currency=doc.currency) if doc.get("currency") else p.amount }}
-        </div>
-      </div>
+
+      {{ meta_row(
+        p.mode_of_payment,
+        money(p.amount)
+      ) }}
+
     {% endif %}
   {% endfor %}
 {% endif %}
 
 {% if doc.get("paid_amount") and doc.paid_amount|float != 0 %}
-  <div class="meta-row">
-    <div class="meta-label">Paid Amount:</div>
-    <div class="meta-value">
-      {{ frappe.utils.fmt_money(doc.paid_amount, currency=doc.currency) if doc.get("currency") else doc.paid_amount }}
-    </div>
-  </div>
+
+  {{ meta_row(
+    "Paid Amount",
+    money(doc.paid_amount)
+  ) }}
+
 {% endif %}
 
 {% if doc.get("change_amount") and doc.change_amount|float != 0 %}
-  <div class="meta-row">
-    <div class="meta-label">Change:</div>
-    <div class="meta-value">
-      {{ frappe.utils.fmt_money(doc.change_amount, currency=doc.currency) if doc.get("currency") else doc.change_amount }}
-    </div>
-  </div>
+
+  {{ meta_row(
+    "Change",
+    money(doc.change_amount)
+  ) }}
+
 {% endif %}
 
-      <!-- Advance Paid -->
-      {% if doc.get("advance_paid")|float != 0 %}
+        <!-- Advance Paid -->
+        {% if doc.get("advance_paid")|float != 0 %}
 
-        {{ meta_row(
-          "Advance Paid",
-          money(doc.advance_paid, party_currency)
-        ) }}
+          {{ meta_row(
+            "Advance Paid",
+            money(doc.advance_paid, party_currency)
+          ) }}
 
-      {% endif %}
+        {% endif %}
 
-      <!-- Allocated Advances -->
-      {% set allocated_advances = (
-        doc.get("advances") or []
-      ) | selectattr("allocated_amount") | list %}
+        <!-- Allocated Advances -->
+        {% set allocated_advances = (
+          doc.get("advances") or []
+        ) | selectattr("allocated_amount") | list %}
 
-      {% if allocated_advances %}
-        <div class="meta-section">
+        {% if allocated_advances %}
 
-          <strong>Allocated Advances</strong>
+          <tr>
+            <td colspan="2">
+              <strong>Allocated Advances</strong>
+            </td>
+          </tr>
 
           {% for adv in allocated_advances %}
 
@@ -576,21 +579,21 @@
 
           {% endfor %}
 
-        </div>
-      {% endif %}
+        {% endif %}
 
-      <!-- Outstanding Amount -->
-      {% if doc.get("outstanding_amount") is not none %}
+        <!-- Outstanding Amount -->
+        {% if doc.get("outstanding_amount") is not none %}
 
-        {{ meta_row(
-          "Outstanding",
-          money(doc.outstanding_amount, party_currency),
-          true
-        ) }}
+          {{ meta_row(
+            "Outstanding",
+            money(doc.outstanding_amount, party_currency),
+            true
+          ) }}
 
-      {% endif %}
+        {% endif %}
 
-    </div>
+      </tbody>
+    </table>
   </div>
 </div>
 </body>
