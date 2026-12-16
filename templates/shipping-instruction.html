@@ -82,13 +82,13 @@
           <td><strong>Shipping Line:</strong></td>
           <td>Maersk</td>
           <td><strong>Port of Loading:</strong></td>
-          <td>Semarang</td>
+          <td>{{doc.get(custom_port_of_loading) or 'Pending'}}</td>
         </tr>
         <tr>
           <td><strong>Container:</strong></td>
-          <td>1 x 40' HC</td>
+          <td>1 x {{doc.get(custom_container_type) or 'Pending'}}</td>
           <td><strong>Port of Discharge:</strong></td>
-          <td>Felixstowe</td>
+          <td>{{doc.get(custom_port_of_discharge) or 'Pending'}}</td>
         </tr>
         <tr>
           <td><strong>Incoterms:</strong></td>
@@ -98,7 +98,7 @@
         </tr>
         <tr>
           <td><strong>Booking No:</strong></td>
-          <td>BKG123456</td>
+          <td>{{doc.get(custom_booking_number) or 'Pending'}}</td>
           <td><strong>ETD:</strong></td>
           <td>23 Dec 2026</td>
         </tr>
@@ -118,22 +118,24 @@
 
     <div class="row block">
       <div class="left">
-        <strong>Shipper</strong><br>
-        PT Timboel<br>
-        Full registered address<br>
-        Indonesia
+        <strong>Shipper/Exporter</strong><br>
+        {{doc.company}}<br>
+        {{ doc.get("company_address_display") or "Pending" }}
       </div>
 
       <div class="left">
         <strong>Consignee</strong><br>
-        ABC Furniture Ltd.<br>
-        Full registered address<br>
-        United Kingdom
+      {% if doc.get("custom_bl_consignee") %}
+        {{ doc.custom_bl_consignee | e | replace("\n", "<br>") }}
+      {% else %}
+        {{ doc.customer_name }}<br>
+        {{ doc.get("shipping_address") or doc.get("address_display") or "Pending" }}
+      {% endif %}
       </div>
 
       <div class="left">
         <strong>Notify Party</strong><br>
-        Same as consignee
+        {{ (doc.get("custom_notify_party") or "Same as Consignee") | e | replace("\n", "<br>") }}
       </div>
     </div>
   </div>
@@ -143,8 +145,8 @@
     <div class="doc-id">CARGO DECLARATION</div>
 
     <div class="block">
-      <strong>Container No:</strong> Pending |
-      <strong>Seal No:</strong> Pending
+      <strong>Container No:</strong> {{doc.get(custom_container_number) or 'Pending'}} |
+      <strong>Seal No:</strong> {{doc.get(custom_seal_number) or 'Pending'}}
     </div>
 
     <table>
@@ -196,7 +198,7 @@
       <tbody>
         <tr>
           <td><strong>Freight Terms:</strong></td>
-          <td>Collect</td>
+          <td>{{doc.get(custom_freight_terms) or 'Pending'}}</td>
           <td><strong>BL Type:</strong></td>
           <td>Negotiable BL</td>
         </tr>
