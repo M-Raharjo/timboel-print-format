@@ -199,10 +199,10 @@
       {% if doc.get("for_warehouse") %}
         For WH: {{ doc.for_warehouse }}<br>
       {% endif %}
-      {{/*  {% if doc.get("owner") %}
+      <!--  {% if doc.get("owner") %}
         {% set cashier_name = frappe.db.get_value("User", doc.owner, "full_name") %}
         Doc Owner: {{ cashier_name or doc.owner }}<br>
-      {% endif %}  */}}
+      {% endif %}  -->
       {% if doc.get("conversion_rate") and doc.currency != 'IDR' %}
         Conversion Rate: {{ doc.conversion_rate }}<br>
       {% endif %}
