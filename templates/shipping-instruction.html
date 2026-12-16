@@ -9,6 +9,9 @@
 </head>
 
 <body>
+    {% set document_title = "Shipping Instruction" %}
+    {% set show_draft_banner = false %}
+    
   [[ header ]]
 
   <!-- Stuffing Instruction -->
@@ -17,22 +20,52 @@
 
     <div class="row block">
       <div class="left">
-        <div class="'muted">Requested Schedule:</div>
         <div class="doc-id" style="font-size: 2em;">21 December 2026 — 08:00 WIB</div>
         <strong>PT Timboel - Produksi Tirto</strong><br>
         Tirto, Bantul, Yogyakarta, Indonesia
+        <div class="muted">Requested Schedule, Awaiting Confirmation</div>
       </div>
 
       <div class="right">
         <strong>Stuffing Contact</strong><br>
         Loading Supervisor<br>
         +62 812 0000 0000<br>
-        <strong>Fumigation: </strong>
-
       </div>
     </div>
   </div>
+<!-- Requested Export Services -->
+<div class="block">
+  <div class="doc-id">REQUESTED EXPORT SERVICES</div>
 
+  <table class="compact">
+    <tbody>
+      <tr>
+        <td><strong>Container Trucking:</strong></td>
+        <td>By EMKL</td>
+        <td><strong>Fumigation:</strong></td>
+        <td>Required</td>
+      </tr>
+      <tr>
+        <td><strong>Ocean Freight:</strong></td>
+        <td>By Consignee</td>
+        <td><strong>Fumigation Cert.:</strong></td>
+        <td>Required</td>
+      </tr>
+      <tr>
+        <td><strong>Customs / PEB:</strong></td>
+        <td>By EMKL</td>
+        <td><strong>Certificate of Origin:</strong></td>
+        <td>Not Required</td>
+      </tr>
+      <tr>
+        <td><strong>VGM Submission:</strong></td>
+        <td>By EMKL</td>
+        <td><strong>ISPM 15:</strong></td>
+        <td>Required</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
   <!-- Transport & Routing -->
   <div class="block">
     <div class="doc-id">TRANSPORT &amp; ROUTING</div>

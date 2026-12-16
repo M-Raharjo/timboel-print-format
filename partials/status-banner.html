@@ -1,6 +1,9 @@
 {% set is_submittable = frappe.get_meta(doc.doctype).is_submittable %}
 
-{% if is_submittable and doc.docstatus in [0, 2] %}
+{% if is_submittable and (
+  doc.docstatus == 2 or
+  (doc.docstatus == 0 and show_draft_banner | default(true))
+) %}
   <div style="
     width: 100%;
     text-align: center;
