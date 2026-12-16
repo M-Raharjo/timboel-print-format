@@ -41,19 +41,22 @@ url="${ERPNEXT_BASE_URL%/}/api/resource/Print%20Format/${encoded_name}"
 
 echo "Deploying to: $url"
 
-curl --fail --silent --show-error --location --output /tmp/print-format-response.json \
-  --connect-timeout 15 \
-  --max-time 120 \
-  --retry 5 \
-  --retry-delay 10 \
-  --retry-all-errors \
+curl --fail-with-body --silent --show-error \
+  --connect-timeout 10 \
+  --max-time 60 \
+  --output /tmp/print-format-response.json \
+  --write-out '\nHTTP: %{http_code}\nDNS: %{time_namelookup}s\nConnect: %{time_connect}s\nTLS: %{time_appconnect}s\nTTFB: %{time_starttransfer}s\nTotal: %{time_total}s\n' \
   -X PUT "$url" \
   -H "Authorization: token ${ERPNEXT_API_KEY}:${ERPNEXT_API_SECRET}" \
   -H "Content-Type: application/json" \
-  --data @/tmp/print-format-payload.json
+  --data @/tmp/print-format-payload.json \
+  || {
+    echo "Deployment failed: ${print_format_name}"
+    cat /tmp/print-format-response.json
+    return 1
+  }
 
   echo "Deployed: ${print_format_name} <- ${html_file}"
-  url="${ERPNEXT_BASE_URL}/api/resource/Print%20Format/${encoded_name}"
   echo "$url"
 }
 
