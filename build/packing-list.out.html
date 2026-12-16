@@ -146,7 +146,10 @@
     <!-- Header -->
    {% set is_submittable = frappe.get_meta(doc.doctype).is_submittable %}
 
-{% if is_submittable and doc.docstatus in [0, 2] %}
+{% if is_submittable and (
+  doc.docstatus == 2 or
+  (doc.docstatus == 0 and show_draft_banner | default(true))
+) %}
   <div style="
     width: 100%;
     text-align: center;
@@ -160,9 +163,10 @@
     {{ "DRAFT" if doc.docstatus == 0 else "CANCELLED" }}
   </div>
 {% endif %}
+
   <div class="row block header-row">
     <div class="left">
-      <div class="doc-id">{{ doc.doctype }}: {{ doc.name }}</div>
+      <div class="doc-id">{{ document_title | default(doc.doctype) }}: {{ doc.name }}</div>
         <div class="muted">
           PT TIMBOEL · Bantul, Yogyakarta, Indonesia<br>
           official@pttimboel.com
@@ -196,10 +200,10 @@
       {% if doc.get("for_warehouse") %}
         For WH: {{ doc.for_warehouse }}<br>
       {% endif %}
-      {% if doc.get("owner") %}
+      {{/*  {% if doc.get("owner") %}
         {% set cashier_name = frappe.db.get_value("User", doc.owner, "full_name") %}
         Doc Owner: {{ cashier_name or doc.owner }}<br>
-      {% endif %}
+      {% endif %}  */}}
       {% if doc.get("conversion_rate") and doc.currency != 'IDR' %}
         Conversion Rate: {{ doc.conversion_rate }}<br>
       {% endif %}
