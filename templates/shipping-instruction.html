@@ -189,56 +189,262 @@
       </div>
     </div>
   </div>
+{% set packing_slips = frappe.get_all(
+  "Packing Slip",
+  filters={
+    "delivery_note": doc.name,
+    "docstatus": ["!=", 2]
+  },
+  fields=["name"],
+  order_by="from_case_no asc"
+) %}
 
-  <!-- Cargo Declaration -->
+{% set groups = {} %}
+{% set all_cases = [] %}
+
+{% set ns = namespace(
+  qty=0,
+  net=0,
+  gross=0,
+  cbm=0,
+  mixed=false,
+  estimated=false
+) %}
+
+{% for ref in packing_slips %}
+  {% set ps = frappe.get_doc("Packing Slip", ref.name) %}
+  {% set local = {} %}
+
+  {% set weight = namespace(total=0, qty=0, missing=false) %}
+
+  {% set cases = range(
+    ps.from_case_no | int,
+    (ps.to_case_no or ps.from_case_no) | int + 1
+  ) | list %}
+
+  {% for case in cases %}
+    {% if case not in all_cases %}
+      {% set _ = all_cases.append(case) %}
+    {% endif %}
+  {% endfor %}
+
+  {% for it in ps.items %}
+
+    {% set hs = frappe.db.get_value(
+      "Item",
+      it.item_code,
+      "customs_tariff_number"
+    ) or "Pending" %}
+
+    {% set qty = it.qty | float %}
+    {% set net = (it.net_weight | float) * qty %}
+
+    {% if net <= 0 %}
+      {% set weight.missing = true %}
+    {% endif %}
+
+    {% if hs not in local %}
+      {% set _ = local.update({
+        hs: {"qty": 0, "net": 0}
+      }) %}
+    {% endif %}
+
+    {% set _ = local[hs].update({
+      "qty": local[hs].qty + qty,
+      "net": local[hs].net + net
+    }) %}
+
+    {% set weight.total = weight.total + net %}
+    {% set weight.qty = weight.qty + qty %}
+
+  {% endfor %}
+
+  {% set ps_net = ps.net_weight_pkg | float %}
+  {% set ps_gross = ps.gross_weight_pkg | float %}
+  {% set ps_cbm = ps.get("custom_cbm") | float %}
+
+  {% set ns.net = ns.net + ps_net %}
+  {% set ns.gross = ns.gross + ps_gross %}
+  {% set ns.cbm = ns.cbm + ps_cbm %}
+  {% set ns.qty = ns.qty + weight.qty %}
+
+  {% if local | length > 1 %}
+    {% set ns.mixed = true %}
+  {% endif %}
+
+  {% for hs, item in local.items() %}
+
+    {% if local | length == 1 %}
+      {% set ratio = 1 %}
+    {% elif weight.total > 0 and not weight.missing %}
+      {% set ratio = item.net / weight.total %}
+    {% elif weight.qty > 0 %}
+      {% set ratio = item.qty / weight.qty %}
+      {% set ns.estimated = true %}
+    {% else %}
+      {% set ratio = 0 %}
+      {% set ns.estimated = true %}
+    {% endif %}
+
+    {% if hs not in groups %}
+
+      {% set description = frappe.db.get_value(
+        "Customs Tariff Number",
+        hs,
+        "description"
+      ) if hs != "Pending" else "Unclassified Goods" %}
+
+      {% set _ = groups.update({
+        hs: {
+          "description": description or "Pending",
+          "qty": 0,
+          "cases": [],
+          "net": 0,
+          "gross": 0,
+          "cbm": 0
+        }
+      }) %}
+
+    {% endif %}
+
+    {% set g = groups[hs] %}
+
+    {% for case in cases %}
+      {% if case not in g.cases %}
+        {% set _ = g.cases.append(case) %}
+      {% endif %}
+    {% endfor %}
+
+    {% set _ = g.update({
+      "qty": g.qty + item.qty,
+      "net": g.net + ps_net * ratio,
+      "gross": g.gross + ps_gross * ratio,
+      "cbm": g.cbm + ps_cbm * ratio
+    }) %}
+
+  {% endfor %}
+{% endfor %}
+
+
+{% macro case_ranges(cases) %}
+  {% set result = [] %}
+  {% set r = namespace(start=none, last=none) %}
+
+  {% for case in cases | sort %}
+    {% if r.start is none %}
+      {% set r.start = case %}
+      {% set r.last = case %}
+    {% elif case == r.last + 1 %}
+      {% set r.last = case %}
+    {% else %}
+      {% set _ = result.append(
+        "%03d" | format(r.start)
+        if r.start == r.last
+        else "%03d-%03d" | format(r.start, r.last)
+      ) %}
+      {% set r.start = case %}
+      {% set r.last = case %}
+    {% endif %}
+  {% endfor %}
+
+  {% if r.start is not none %}
+    {% set _ = result.append(
+      "%03d" | format(r.start)
+      if r.start == r.last
+      else "%03d-%03d" | format(r.start, r.last)
+    ) %}
+  {% endif %}
+
+  {{ result | join(", ") }}
+{% endmacro %}
+
+
+<!-- Cargo Declaration -->
+<div class="block">
+  <div class="doc-id">CARGO DECLARATION</div>
+
   <div class="block">
-    <div class="doc-id">CARGO DECLARATION</div>
-
-    <div class="block">
-      <strong>Container No:</strong> {{doc.get("custom_container_number") or 'Pending'}} |
-      <strong>Seal No:</strong> {{doc.get("custom_seal_number") or 'Pending'}}
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Marks &amp; Nos.</th>
-          <th>Description of Goods</th>
-          <th class="itemcol">HS Code</th>
-          <th class="num">Packages</th>
-          <th class="num">Nett kg</th>
-          <th class="num">Gross kg</th>
-          <th class="num">CBM</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr>
-          <td>ABC / 001-030</td>
-          <td>Aluminium Decorative Sculptures</td>
-          <td class="itemcol">XXXXXX</td>
-          <td class="num">30 Crates</td>
-          <td class="num">3,000</td>
-          <td class="num">3,250</td>
-          <td class="num">42.50</td>
-        </tr>
-      </tbody>
-
-     <tfoot>
-        <tr>
-          <td colspan="3"><strong>Total</strong></td>
-          <td class="num"><strong>40 Crates</strong></td>
-          <td class="num">4,000</td>
-          <td class="num"><strong>4,250</strong></td>
-          <td class="num"><strong>62.50</strong></td>
-        </tr>
-      </tfoot>
-    </table>
-
-    <div class="muted">
-      Cargo measurements are estimated.
-    </div>
+    <strong>Container No:</strong>
+    {{ doc.get("custom_container_number") or "Pending" }} |
+    <strong>Seal No:</strong>
+    {{ doc.get("custom_seal_number") or "Pending" }}
   </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Description of Goods</th>
+        <th class="itemcol">HS Code</th>
+        <th class="num">Qty</th>
+        <th>Case Nos.</th>
+        <th class="num">Net kg</th>
+        <th class="num">Gross kg</th>
+        <th class="num">CBM</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for hs, g in groups | dictsort %}
+      <tr>
+        <td>{{ g.description }}</td>
+        <td class="itemcol">{{ hs }}</td>
+        <td class="num">{{ g.qty | round(2) }}</td>
+        <td>{{ case_ranges(g.cases) }}</td>
+        <td class="num">{{ "%.2f" | format(g.net) }}</td>
+        <td class="num">{{ "%.2f" | format(g.gross) }}</td>
+        <td class="num">{{ "%.3f" | format(g.cbm) }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7">No packing slips available.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+
+    <tfoot>
+      <tr>
+        <td colspan="2"><strong>Total</strong></td>
+        <td class="num">
+          <strong>{{ ns.qty | round(2) }}</strong>
+        </td>
+        <td>
+          <strong>{{ all_cases | length }} Crates</strong>
+        </td>
+        <td class="num">
+          <strong>{{ "%.2f" | format(ns.net) }}</strong>
+        </td>
+        <td class="num">
+          <strong>{{ "%.2f" | format(ns.gross) }}</strong>
+        </td>
+        <td class="num">
+          <strong>{{ "%.3f" | format(ns.cbm) }}</strong>
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+
+  {% if doc.get("custom_shipping_marks") %}
+    <div class="block">
+      <strong>Marks &amp; Numbers:</strong>
+      {{ doc.custom_shipping_marks }}
+    </div>
+  {% endif %}
+
+  {% if ns.mixed %}
+    <div class="muted">
+      Case numbers may overlap due to mixed-content packing.
+      Commodity weights and CBM are proportionally allocated.
+    </div>
+  {% endif %}
+
+  {% if ns.estimated %}
+    <div class="muted">
+      Some allocations are estimated using item quantities
+      due to missing item weights.
+    </div>
+  {% endif %}
+
+</div>
 
   <!-- Freight & BL Instructions -->
   <div class="block">
