@@ -144,7 +144,7 @@
 </head>
 
 <body>
-    {% set document_title = "Shipping Instruction" %}
+    {% set document_title = (doc.get("custom_shiping_instruction_status") or "Draft") ~ " Shipping Instruction" %}
     {% set show_draft_banner = false %}
     
     <!-- Header -->
@@ -363,33 +363,61 @@
   </div>
 
   <!-- Bill of Lading Parties -->
+{% macro compact_address(address) -%}
+  {% set cleaned = (address or "Pending")
+    | replace("<br />", "\n")
+    | replace("<br/>", "\n")
+    | replace("<br>", "\n")
+    | striptags %}
+  {{ cleaned.split("\n") | map("trim") | reject("equalto", "") | join(", ") }}
+{%- endmacro %}
+
+{% macro linked_address(address_name) -%}
+  {% if address_name %}
+    {% set a = frappe.get_doc("Address", address_name) %}
+
+    <strong>{{ a.address_title }}</strong><br>
+    {{ [
+      a.address_line1,
+      a.address_line2,
+      a.city,
+      a.county,
+      a.state,
+      a.pincode,
+      a.country
+    ] | select | join(", ") }}
+  {% else %}
+    Pending
+  {% endif %}
+{%- endmacro %}
+
+
   <div class="block">
-    <div class="doc-id">BILL OF LADING PARTIES</div>
+  <div class="doc-id">BILL OF LADING PARTIES</div>
 
-    <div class="row block">
-      <div class="left">
-        <strong>Shipper/Exporter</strong><br>
-        {{doc.company}}<br>
-        {{ doc.get("company_address_display") or "Pending" }}
-      </div>
+  <div class="row block">
+    <div class="left">
+      <strong style="text-decoration: underline; ">Shipper/Exporter</strong><br>
+      <strong>{{ doc.company }}</strong><br>
+      {{ compact_address(doc.get("company_address_display")) }}
+    </div>
 
-      <div class="left">
-        <strong>Consignee</strong><br>
+    <div class="left">
+      <strong style="text-decoration: underline;">Consignee</strong><br>
       {% if doc.get("custom_bl_consignee") %}
-        {{ doc.custom_bl_consignee | e | replace("\n", "<br>") }}
+        {{ linked_address(doc.custom_bl_consignee) }}
       {% else %}
-        {{ doc.customer_name }}<br>
-        {{ doc.get("shipping_address") or doc.get("address_display") or "Pending" }}
+        <strong>{{ doc.customer_name }}</strong><br>
+        {{ compact_address(doc.get("shipping_address") or doc.get("address_display")) }}
       {% endif %}
-      </div>
+    </div>
 
-      <div class="left">
-        <strong>Notify Party</strong><br>
-        {{ (doc.get("custom_notify_party") or "Same as Consignee") | e | replace("\n", "<br>") }}
-      </div>
+    <div class="left">
+      <strong style="text-decoration: underline;" >Notify Party</strong><br>
+      {{ linked_address(doc.custom_notify_party) if doc.custom_notify_party else "Same as Consignee" }}
     </div>
   </div>
-
+</div>
 {% set packing_slips = frappe.get_all(
   "Packing Slip",
   filters={
@@ -646,12 +674,48 @@
   {% endif %}
 
 </div>
+
+  <!-- Freight & BL Instructions -->
+  <div class="block">
+    <div class="doc-id">FREIGHT &amp; BL INSTRUCTIONS</div>
+
+    <table class="compact">
+      <tbody>
+        <tr>
+          <td><strong>Freight Terms:</strong></td>
+          <td>{{doc.get("custom_freight_terms") or 'Pending'}}</td>
+          <td><strong>BL Type:</strong></td>
+          <td>{{doc.get('custom_bl_type')}}</td>
+        </tr>
+        <tr>
+          <td><strong>Freight Payer:</strong></td>
+          <td>{{doc.get('custom_freight_payer')}}</td>
+          <td><strong>Release Method:</strong></td>
+          <td>{{doc.get('custom_bl_release_method')}}</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+          <td><strong>Originals:</strong></td>
+          <td>{{doc.get('custom_bl_original')}}</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+          <td><strong>Copies:</strong></td>
+          <td>{{doc.get('custom_bl_copy')}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
   <!-- Additional Instructions -->
   <div class="block">
     <div class="doc-id">ADDITIONAL INSTRUCTIONS</div>
 
     <div>
-     {{doc.get('custom_bl_instructions')}}
+      Confirm stuffing schedule and container availability.<br>
+      Provide draft BL for approval before issuance.
     </div>
   </div>
 
