@@ -181,6 +181,7 @@
 
     <div class="right">
       <div class="doc-id">Date: {{ doc.get("transaction_date") or doc.get("posting_date") or doc.get("date") or "" }}</div>
+      Printed: {{ frappe.utils.format_datetime(frappe.utils.now_datetime(), "dd MMMM yyyy HH:mm") }}
       {% if doc.get("valid_till") %}
         Valid Till: {{ doc.valid_till }}<br>
       {% endif %}
