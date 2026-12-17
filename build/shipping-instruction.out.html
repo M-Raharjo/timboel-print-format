@@ -450,25 +450,25 @@
           <td><strong>Freight Terms:</strong></td>
           <td>{{doc.get("custom_freight_terms") or 'Pending'}}</td>
           <td><strong>BL Type:</strong></td>
-          <td>Negotiable BL</td>
+          <td>{{doc.get('custom_bl_type')}}</td>
         </tr>
         <tr>
           <td><strong>Freight Payer:</strong></td>
-          <td>Consignee</td>
+          <td>{{doc.get('custom_freight_payer')}}</td>
           <td><strong>Release Method:</strong></td>
-          <td>Original BL</td>
+          <td>{{doc.get('custom_bl_release_method')}}</td>
         </tr>
         <tr>
-          <td><strong>Place of Payment:</strong></td>
-          <td>Destination</td>
+            <td></td>
+            <td></td>
           <td><strong>Originals:</strong></td>
-          <td>3</td>
+          <td>{{doc.get('custom_bl_original')}}</td>
         </tr>
         <tr>
-          <td><strong>Place of BL Issue:</strong></td>
-          <td>Semarang</td>
+            <td></td>
+            <td></td>
           <td><strong>Copies:</strong></td>
-          <td>3</td>
+          <td>{{doc.get('custom_bl_copy')}}</td>
         </tr>
       </tbody>
     </table>
@@ -479,8 +479,7 @@
     <div class="doc-id">ADDITIONAL INSTRUCTIONS</div>
 
     <div>
-      Confirm stuffing schedule and container availability.<br>
-      Provide draft BL for approval before issuance.
+     {{doc.get('custom_bl_instructions')}}
     </div>
   </div>
 
