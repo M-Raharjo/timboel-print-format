@@ -220,16 +220,43 @@
 
     <div class="row block">
       <div class="left">
-        <div class="doc-id" style="font-size: 2em;">21 December 2026 — 08:00 WIB</div>
-        <strong>PT Timboel - Produksi Tirto</strong><br>
-        Tirto, Bantul, Yogyakarta, Indonesia
-        <div class="muted">Requested Schedule, Awaiting Confirmation</div>
+        <div class="doc-id" style="font-size: 2em;">
+            {% if doc.get('custom_stuffing_schedule') %}
+                {{ frappe.utils.format_datetime(doc.custom_stuffing_schedule, 'dd MMMM yyyy - HH:mm')}} WIB
+            {% else %}
+                Pending
+            {% endif %}
+        </div>
+            {% if doc.custom_stuffing_location %}
+                {% set addr = frappe.get_doc("Address", doc.custom_stuffing_location) %}
+
+                <strong>{{ addr.address_title }}</strong><br>
+                {{ addr.address_line1 }}<br>
+                {% if addr.address_line2 %}
+                    {{ addr.address_line2 }}<br>
+                {% endif %}
+                {{ [addr.city, addr.state, addr.pincode, addr.country]
+                    | select | join(", ") }}
+            {% else %}
+                Pending
+            {% endif %}
+        <div class="muted">
+            {% if doc.custom_schedule_confirmed %}
+                Confirmed Schedule
+            {% else %}
+                Requested Schedule, Awaiting Confirmation
+            {% endif %}
+            </div>
       </div>
 
       <div class="right">
         <strong>Stuffing Contact</strong><br>
-        Loading Supervisor<br>
-        +62 812 0000 0000<br>
+            {% if doc.custom_stuffing_contact_person %}
+            {% set contact = frappe.get_doc("Contact", doc.custom_stuffing_contact_person) %}
+
+            {{ contact.full_name }}<br>
+            {{ contact.mobile_no or contact.phone or "" }}
+            {% endif %}
       </div>
     </div>
   </div>
@@ -241,27 +268,56 @@
     <tbody>
       <tr>
         <td><strong>Container Trucking:</strong></td>
-        <td>By EMKL</td>
+        <td>{% if doc.custom_container_trucking %}
+                by EMKL
+            {% else %}
+                Not Requested
+            {% endif %}
+        </td>
         <td><strong>Fumigation:</strong></td>
-        <td>Required</td>
+        <td>{{doc.custom_fumigation}}</td>
       </tr>
       <tr>
         <td><strong>Ocean Freight:</strong></td>
-        <td>By Consignee</td>
+        <td>{% if doc.custom_ocean_freight_booking %}
+                by EMKL
+            {% else %}
+                Not Requested
+            {% endif %}</td>
         <td><strong>Fumigation Cert.:</strong></td>
-        <td>Required</td>
+        <td>{% if doc.custom_fumigation_certificate %}
+                by EMKL
+            {% else %}
+                Not Requested
+            {% endif %}</td>
       </tr>
       <tr>
         <td><strong>Customs / PEB:</strong></td>
-        <td>By EMKL</td>
+        <td>{% if doc.custom_customs_clearance__peb %}
+                by EMKL
+            {% else %}
+                Not Requested
+            {% endif %}</td>
         <td><strong>Certificate of Origin:</strong></td>
-        <td>Not Required</td>
+        <td>{% if doc.custom_certificate_of_origin %}
+                By EMKL
+            {% else %}
+                Not Requested
+            {% endif %}</td>
       </tr>
       <tr>
         <td><strong>VGM Submission:</strong></td>
-        <td>By EMKL</td>
+        <td>{% if doc.custom_vgm_submission %}
+                by EMKL
+            {% else %}
+                Not Requested
+            {% endif %}</td>
         <td><strong>ISPM 15:</strong></td>
-        <td>Required</td>
+        <td>{% if doc.custom_ispm_15 %}
+                by EMKL
+            {% else %}
+                Not Requested
+            {% endif %}</td>
       </tr>
     </tbody>
   </table>
@@ -271,45 +327,39 @@
     <div class="doc-id">TRANSPORT &amp; ROUTING</div>
 
     <table class="compact">
-      <tbody>
-        <tr>
-          <td><strong>Forwarder:</strong></td>
-          <td>ABC Logistics</td>
-          <td><strong>Place of Receipt:</strong></td>
-          <td>Semarang</td>
-        </tr>
-        <tr>
-          <td><strong>Shipping Line:</strong></td>
-          <td>Maersk</td>
-          <td><strong>Port of Loading:</strong></td>
-          <td>Semarang</td>
-        </tr>
-        <tr>
-          <td><strong>Container:</strong></td>
-          <td>1 x 40' HC</td>
-          <td><strong>Port of Discharge:</strong></td>
-          <td>Felixstowe</td>
-        </tr>
-        <tr>
-          <td><strong>Incoterms:</strong></td>
-          <td>FOB Semarang</td>
-          <td><strong>Place of Delivery:</strong></td>
-          <td>Felixstowe</td>
-        </tr>
-        <tr>
-          <td><strong>Booking No:</strong></td>
-          <td>BKG123456</td>
-          <td><strong>ETD:</strong></td>
-          <td>23 Dec 2026</td>
-        </tr>
-        <tr>
-          <td><strong>Vessel / Voyage:</strong></td>
-          <td>Pending</td>
-          <td><strong>ETA:</strong></td>
-          <td>Pending</td>
-        </tr>
-      </tbody>
-    </table>
+        <tbody>
+            <tr>
+            <td><strong>Forwarder:</strong></td>
+            <td>{{ doc.get("custom_freight_forwarder") or "Pending" }}</td>
+            <td><strong>Port of Loading:</strong></td>
+            <td>{{ doc.get("custom_port_of_loading") or "Pending" }}</td>
+            </tr>
+            <tr>
+            <td><strong>Shipping Line:</strong></td>
+            <td>{{ doc.get("custom_shipping_line") or "Pending" }}</td>
+            <td><strong>Port of Discharge:</strong></td>
+            <td>{{ doc.get("custom_port_of_discharge") or "Pending" }}</td>
+            </tr>
+            <tr>
+            <td><strong>Container:</strong></td>
+            <td>1 x {{ doc.get("custom_container_type") or "Pending" }}</td>
+            <td><strong>Incoterms:</strong></td>
+            <td>{{doc.incoterm}}</td>
+            </tr>
+            <tr>
+            <td><strong>Booking No:</strong></td>
+            <td>{{ doc.get("custom_booking_number") or "Pending" }}</td>
+            <td><strong>ETD:</strong></td>
+            <td>{{ frappe.utils.formatdate(doc.custom_etd, "dd MMM yyyy") if doc.get("custom_etd") else "Pending" }}</td>
+            </tr>
+            <tr>
+            <td><strong>Vessel / Voyage:</strong></td>
+            <td>{{ doc.get("custom_vessel__voyage") or "Pending" }}</td>
+            <td><strong>ETA:</strong></td>
+            <td>{{ frappe.utils.formatdate(doc.custom_eta, "dd MMM yyyy") if doc.get("custom_eta") else "Pending" }}</td>
+            </tr>
+        </tbody>
+        </table>
   </div>
 
   <!-- Bill of Lading Parties -->
@@ -318,22 +368,24 @@
 
     <div class="row block">
       <div class="left">
-        <strong>Shipper</strong><br>
-        PT Timboel<br>
-        Full registered address<br>
-        Indonesia
+        <strong>Shipper/Exporter</strong><br>
+        {{doc.company}}<br>
+        {{ doc.get("company_address_display") or "Pending" }}
       </div>
 
       <div class="left">
         <strong>Consignee</strong><br>
-        ABC Furniture Ltd.<br>
-        Full registered address<br>
-        United Kingdom
+      {% if doc.get("custom_bl_consignee") %}
+        {{ doc.custom_bl_consignee | e | replace("\n", "<br>") }}
+      {% else %}
+        {{ doc.customer_name }}<br>
+        {{ doc.get("shipping_address") or doc.get("address_display") or "Pending" }}
+      {% endif %}
       </div>
 
       <div class="left">
         <strong>Notify Party</strong><br>
-        Same as consignee
+        {{ (doc.get("custom_notify_party") or "Same as Consignee") | e | replace("\n", "<br>") }}
       </div>
     </div>
   </div>
@@ -343,8 +395,8 @@
     <div class="doc-id">CARGO DECLARATION</div>
 
     <div class="block">
-      <strong>Container No:</strong> Pending |
-      <strong>Seal No:</strong> Pending
+      <strong>Container No:</strong> {{doc.get("custom_container_number") or 'Pending'}} |
+      <strong>Seal No:</strong> {{doc.get("custom_seal_number") or 'Pending'}}
     </div>
 
     <table>
@@ -396,7 +448,7 @@
       <tbody>
         <tr>
           <td><strong>Freight Terms:</strong></td>
-          <td>Collect</td>
+          <td>{{doc.get("custom_freight_terms") or 'Pending'}}</td>
           <td><strong>BL Type:</strong></td>
           <td>Negotiable BL</td>
         </tr>
